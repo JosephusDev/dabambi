@@ -1,0 +1,39 @@
+import type { Metadata } from "next";
+import { PageHeader } from "@/components/public/page-header";
+import { ServiceCard } from "@/components/public/service-card";
+import { db } from "@/server/db/client";
+import { listActiveServices } from "@/server/services/catalog";
+
+export const revalidate = 3600;
+
+export const metadata: Metadata = {
+  title: "Serviços",
+  description:
+    "Planos de negócio, legalização de empresas, contabilidade e fiscalidade, recursos humanos e formação no Uíge.",
+};
+
+export default async function ServicosPage() {
+  const servicos = await listActiveServices(db);
+
+  return (
+    <>
+      <PageHeader
+        title="Serviços"
+        description="Os preços indicados são valores de referência. Cada proposta é ajustada à dimensão e às necessidades da sua empresa."
+      />
+      <div className="mx-auto max-w-6xl px-4 py-12">
+        {servicos.length === 0 ? (
+          <p className="text-muted-foreground">Os serviços estarão disponíveis brevemente.</p>
+        ) : (
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {servicos.map((s) => (
+              <li key={s.id}>
+                <ServiceCard {...s} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </>
+  );
+}
