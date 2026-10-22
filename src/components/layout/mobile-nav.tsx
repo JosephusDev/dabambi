@@ -1,0 +1,45 @@
+"use client";
+
+/**
+ * Menu do site público em ecrãs pequenos (Sheet lateral).
+ */
+import { Menu } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { PUBLIC_NAV } from "./public-nav";
+
+export function MobileNav() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
+        <Button variant="ghost" size="icon" className="md:hidden" aria-label="Abrir menu">
+          <Menu className="size-5" aria-hidden />
+        </Button>
+      </SheetTrigger>
+      <SheetContent side="right" className="w-72">
+        <SheetHeader>
+          <SheetTitle>Menu</SheetTitle>
+          <SheetDescription className="sr-only">Navegação do site</SheetDescription>
+        </SheetHeader>
+        <nav aria-label="Principal (telemóvel)" className="flex flex-col gap-1 px-4">
+          {PUBLIC_NAV.map((item) => (
+            <Button key={item.href} variant="ghost" className="justify-start" asChild onClick={() => setOpen(false)}>
+              <Link href={item.href}>{item.label}</Link>
+            </Button>
+          ))}
+          <div className="my-2 border-t" />
+          <Button variant="outline" asChild onClick={() => setOpen(false)}>
+            <Link href="/area-reservada">Entrar</Link>
+          </Button>
+          <Button asChild onClick={() => setOpen(false)}>
+            <Link href="/cliente/marcar">Marcar reunião</Link>
+          </Button>
+        </nav>
+      </SheetContent>
+    </Sheet>
+  );
+}
