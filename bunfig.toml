@@ -1,0 +1,4 @@
+# Configuração do `bun test`.
+[test]
+# Prepara o ambiente (BD de teste, mocks) antes de qualquer ficheiro de teste.
+preload = ["./tests/setup.ts"]
