@@ -17,7 +17,6 @@ if (!testUrl) {
 
 process.env.DATABASE_URL = testUrl;
 process.env.DATABASE_URL_UNPOOLED = testUrl;
-process.env.EMAIL_PROVIDER = "smtp";
 
 mock.module("server-only", () => ({}));
 

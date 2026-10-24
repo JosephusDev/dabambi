@@ -12,7 +12,7 @@ export default function RegistarPage() {
         <CardTitle>
           <h1 className="text-2xl">Criar conta de cliente</h1>
         </CardTitle>
-        <CardDescription>Marque reuniões, acompanhe os seus pedidos e troque documentos online.</CardDescription>
+        <CardDescription>Marque reuniões, acompanhe os seus pedidos e receba propostas online.</CardDescription>
       </CardHeader>
       <CardContent>
         <SignUpForm />

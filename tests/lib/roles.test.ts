@@ -9,7 +9,7 @@ describe("controlo de acesso por área", () => {
     expect(canAccessPath("cliente", "/admin")).toBe(false);
     expect(canAccessPath("cliente", "/admin/utilizadores")).toBe(false);
     expect(canAccessPath("cliente", "/consultor")).toBe(false);
-    expect(canAccessPath("cliente", "/cliente/documentos")).toBe(true);
+    expect(canAccessPath("cliente", "/cliente/propostas")).toBe(true);
   });
 
   test("admin e consultor ficam nas suas áreas", () => {

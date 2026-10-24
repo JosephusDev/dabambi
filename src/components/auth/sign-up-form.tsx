@@ -4,12 +4,13 @@
  * Registo de cliente (RF02). O consentimento é obrigatório e a data é guardada no servidor.
  */
 import { zodResolver } from "@hookform/resolvers/zod";
-import { MailCheck } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { FormCheckbox, FormInput } from "@/components/forms/form-fields";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { toast } from "sonner";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -18,8 +19,8 @@ import { authClient, authErrorMessage } from "@/lib/auth-client";
 import { type RegistoClienteFormInput, registoClienteFormSchema } from "@/lib/validations/auth";
 
 export function SignUpForm() {
+  const router = useRouter();
   const [erro, setErro] = useState<string | null>(null);
-  const [enviadoPara, setEnviadoPara] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
   const form = useForm<RegistoClienteFormInput>({
@@ -48,7 +49,6 @@ export function SignUpForm() {
       email: v.email,
       password: v.palavraPasse,
       phone: v.telefone,
-      callbackURL: "/area-reservada",
       tipo: v.tipo,
       nomeEmpresa: v.tipo === "empresa" ? (v.nomeEmpresa ?? "") : "",
       nif: v.nif ?? "",
@@ -60,21 +60,11 @@ export function SignUpForm() {
       setErro(authErrorMessage(error));
       return;
     }
-    setEnviadoPara(v.email);
+    // Sem verificação por e-mail (MVP): a conta fica logo com sessão iniciada.
+    toast.success("Conta criada. Bem-vindo(a) à Dabambi Consultoria!");
+    router.replace("/area-reservada");
+    router.refresh();
   });
-
-  if (enviadoPara) {
-    return (
-      <Alert>
-        <MailCheck aria-hidden />
-        <AlertTitle>Confirme o seu e-mail</AlertTitle>
-        <AlertDescription>
-          Enviámos um link de confirmação para <strong>{enviadoPara}</strong>. Abra-o para activar a conta. Se não o
-          encontrar, verifique a pasta de spam.
-        </AlertDescription>
-      </Alert>
-    );
-  }
 
   return (
     <form onSubmit={onSubmit} noValidate aria-label="Criar conta">

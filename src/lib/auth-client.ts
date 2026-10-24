@@ -15,12 +15,10 @@ export const authClient = createAuthClient({
 /** Mensagens em português para os códigos de erro mais comuns do Better Auth. */
 const ERROS: Record<string, string> = {
   INVALID_EMAIL_OR_PASSWORD: "E-mail ou palavra-passe incorrectos.",
-  EMAIL_NOT_VERIFIED: "Confirme primeiro o seu e-mail. Enviámos-lhe um novo link de confirmação.",
   USER_ALREADY_EXISTS: "Já existe uma conta com este e-mail.",
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: "Já existe uma conta com este e-mail.",
   PASSWORD_TOO_SHORT: "A palavra-passe é demasiado curta.",
   PASSWORD_TOO_LONG: "A palavra-passe é demasiado longa.",
-  INVALID_TOKEN: "O link é inválido ou expirou. Peça um novo.",
   BANNED_USER: "A sua conta está desactivada. Contacte a Dabambi Consultoria.",
 };
 

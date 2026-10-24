@@ -2,7 +2,7 @@
  * Página inicial. Gerada estaticamente e regenerada no máximo de hora a hora (ISR),
  * para carregar depressa mesmo com Internet fraca: só HTML, CSS e uma fonte, sem imagens pesadas.
  */
-import { CalendarCheck, FileLock2, MessagesSquare, Timer } from "lucide-react";
+import { CalendarCheck, FileSignature, MessagesSquare, Timer } from "lucide-react";
 import Link from "next/link";
 import { ServiceCard } from "@/components/public/service-card";
 import { Button } from "@/components/ui/button";
@@ -23,9 +23,9 @@ const VANTAGENS = [
     texto: "Veja em que fase está o seu processo, do pedido recebido até à conclusão.",
   },
   {
-    icon: FileLock2,
-    titulo: "Documentos seguros",
-    texto: "Envie e descarregue documentos numa área privada, sem pastas em papel.",
+    icon: FileSignature,
+    titulo: "Propostas online",
+    texto: "Receba, consulte e aceite as propostas na sua área privada, sem papéis.",
   },
   {
     icon: MessagesSquare,
@@ -77,7 +77,7 @@ export default async function HomePage() {
             </li>
             <li className="rounded-lg border border-white/15 p-4">
               <strong className="block text-2xl text-primary">Área do cliente</strong>
-              com documentos, propostas e mensagens
+              com pedidos, propostas e mensagens
             </li>
           </ul>
         </div>

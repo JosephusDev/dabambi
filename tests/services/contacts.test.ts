@@ -1,6 +1,5 @@
 /**
- * RF01: o formulário de contacto grava o pedido e notifica o administrador.
- * O e-mail vai para o Mailpit (SMTP local do Docker).
+ * RF01: o formulário de contacto grava o pedido e notifica o administrador (notificação interna).
  */
 import { beforeEach, describe, expect, test } from "bun:test";
 import { eq } from "drizzle-orm";

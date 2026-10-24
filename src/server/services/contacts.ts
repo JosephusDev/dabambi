@@ -2,18 +2,15 @@
  * Regras de negócio dos pedidos de contacto (RF01).
  */
 import { count, desc, eq } from "drizzle-orm";
-import { appBaseUrl, env } from "@/env";
-import { ContactNotificationEmail } from "@/emails/contact-notification";
 import { normalizePhone } from "@/lib/validations/common";
 import type { ContactoInput } from "@/lib/validations/contact";
 import type { DbOrTx } from "@/server/db/client";
 import { contactRequests, notifications, user } from "@/server/db/schema";
 import type { EstadoContacto } from "@/server/db/schema/enums";
-import { sendEmail } from "@/server/email/send-email";
 
-/** Grava o pedido, cria notificações internas para os admins e avisa por e-mail. */
+/** Grava o pedido e cria uma notificação interna para cada administrador (sino no painel). */
 export async function createContactRequest(database: DbOrTx, input: ContactoInput) {
-  const pedido = await database.transaction(async (tx) => {
+  return database.transaction(async (tx) => {
     const [criado] = await tx
       .insert(contactRequests)
       .values({
@@ -38,21 +35,6 @@ export async function createContactRequest(database: DbOrTx, input: ContactoInpu
     }
     return criado;
   });
-
-  // O e-mail é enviado depois do commit: uma falha no envio não perde o pedido.
-  await sendEmail({
-    to: env.ADMIN_NOTIFY_EMAIL,
-    subject: `Novo pedido de contacto — ${pedido.nome}`,
-    react: ContactNotificationEmail({
-      nome: pedido.nome,
-      email: pedido.email,
-      telefone: pedido.telefone,
-      mensagem: pedido.mensagem,
-      url: `${appBaseUrl}/admin/contactos`,
-    }),
-  });
-
-  return pedido;
 }
 
 export const CONTACTOS_POR_PAGINA = 20;

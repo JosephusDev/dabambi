@@ -5,18 +5,6 @@ const isDev = process.env.NODE_ENV !== "production";
 const isHttps = process.env.VERCEL === "1";
 
 /**
- * Origem do armazenamento S3 (MinIO em dev, R2 em produção): o browser envia ficheiros
- * directamente para lá (URL pré-assinada), por isso tem de constar em `connect-src`.
- */
-function storageOrigin(): string {
-  try {
-    return process.env.S3_ENDPOINT ? new URL(process.env.S3_ENDPOINT).origin : "";
-  } catch {
-    return "";
-  }
-}
-
-/**
  * Content Security Policy.
  * Porquê sem nonce: uma CSP com nonce obriga a renderizar TODAS as páginas por pedido,
  * perdendo a geração estática/ISR das páginas públicas (essencial com Internet fraca).
@@ -27,9 +15,9 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: ${storageOrigin()}`.trim(),
+  "img-src 'self' data: blob:",
   "font-src 'self'",
-  `connect-src 'self' ${storageOrigin()}${isDev ? " ws: wss:" : ""}`.trim(),
+  `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

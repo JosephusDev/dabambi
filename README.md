@@ -4,12 +4,15 @@ Produto prático do TFC de Informática de Gestão: website institucional + plat
 (marcações, pedidos, documentos, propostas, mensagens e painel) da Dabambi Consultoria, Uíge — Angola.
 
 > Estado: **Iteração 1** concluída (ambiente, schema, autenticação, perfis e páginas públicas).
+>
+> **Âmbito MVP:** a aplicação depende apenas do PostgreSQL. Envio de e-mails (verificação, recuperação,
+> notificações) e upload de documentos ficam fora do MVP — ver «Fora do MVP» abaixo.
 > O README completo (deploy, Neon, R2, Resend, backups, manual por perfil e arquitectura) é entregue na Iteração 4.
 
 ## Requisitos
 
 - [Bun](https://bun.sh) ≥ 1.3
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (PostgreSQL, MinIO e Mailpit)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (PostgreSQL)
 - Node.js ≥ 20 (usado internamente pelo `next build`)
 
 ## Arranque local
@@ -17,7 +20,7 @@ Produto prático do TFC de Informática de Gestão: website institucional + plat
 ```bash
 bun install
 cp .env.example .env            # depois preencher BETTER_AUTH_SECRET e CRON_SECRET
-bun run services:up             # PostgreSQL (porta 5433), MinIO (9000/9001) e Mailpit (1025/8025)
+bun run services:up             # PostgreSQL na porta 5433
 bun run db:migrate              # aplica as migrations SQL em ./drizzle
 bun run db:seed                 # dados de demonstração (idempotente)
 bun dev                         # http://localhost:3000
@@ -25,12 +28,10 @@ bun dev                         # http://localhost:3000
 
 Gerar segredos: `openssl rand -base64 32` (ou `bunx auth@latest secret`).
 
-| Serviço                                                     | Endereço              |
-| ----------------------------------------------------------- | --------------------- |
-| Aplicação                                                   | http://localhost:3000 |
-| Mailpit (e-mails de desenvolvimento)                        | http://localhost:8025 |
-| Consola MinIO (utilizador `dabambi` / `dabambi-dev-secret`) | http://localhost:9001 |
-| Drizzle Studio                                              | `bun run db:studio`   |
+| Serviço        | Endereço              |
+| -------------- | --------------------- |
+| Aplicação      | http://localhost:3000 |
+| Drizzle Studio | `bun run db:studio`   |
 
 O PostgreSQL usa a porta **5433** no anfitrião para não colidir com outras instalações locais
 (alterável com `POSTGRES_PORT` no ambiente do Docker Compose, actualizando também o `.env`).
@@ -71,8 +72,7 @@ src/
 │  ├─ auth/        Better Auth + requireRole()
 │  ├─ actions/     Server Actions (camada fina)
 │  ├─ services/    regras de negócio (testadas com bun test)
-│  ├─ db/          schema Drizzle, cliente, seed
-│  └─ email/       sendEmail() (Mailpit | Resend)
+│  └─ db/          schema Drizzle, cliente, seed
 ├─ env.ts          validação das variáveis de ambiente
 └─ proxy.ts        redireccionamento optimista por perfil
 drizzle/           migrations SQL versionadas (0001 = exclusion constraint + índices trigram)
@@ -93,6 +93,15 @@ tests/             bun test
 - **Datas** em `timestamptz` (UTC) e apresentadas em `Africa/Luanda`.
 - **Rate limit em BD** (Better Auth + formulário de contacto), porque em serverless a memória não é partilhada.
 - **CSP sem nonce**: um nonce obrigaria a renderizar todas as páginas por pedido, perdendo o estático/ISR.
-- **MinIO**: as imagens oficiais deixaram de ser publicadas; usa-se `cgr.dev/chainguard/minio` (mesmo software).
 - **Formulários shadcn**: o estilo actual (radix-nova) usa os componentes `Field` + `Controller` do react-hook-form
   (o antigo componente `Form` deixou de existir).
+
+## Fora do MVP (desactivado por agora)
+
+Para a aplicação funcionar só com o PostgreSQL, ficaram de fora:
+
+- **E-mail** (Resend/SMTP): não há verificação do endereço no registo — a conta fica activa de imediato;
+  a recuperação de palavra-passe é feita pelo administrador (gestão de utilizadores, Iteração 2);
+  os avisos (novo contacto, marcações, propostas) são **notificações internas** com o sino.
+- **Upload de documentos** (S3/R2): a secção Documentos não aparece. As tabelas `documents` e o enum de
+  notificações mantêm-se no schema para reactivar a funcionalidade sem nova modelação.

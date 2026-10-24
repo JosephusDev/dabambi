@@ -46,11 +46,6 @@ export function SignInForm() {
   return (
     <form onSubmit={onSubmit} noValidate aria-label="Entrar">
       <FieldGroup>
-        {params.get("verificado") ? (
-          <Alert>
-            <AlertDescription>E-mail confirmado. Já pode entrar.</AlertDescription>
-          </Alert>
-        ) : null}
         {erro ? (
           <Alert variant="destructive" role="alert">
             <AlertDescription>{erro}</AlertDescription>
@@ -65,8 +60,9 @@ export function SignInForm() {
           autoComplete="current-password"
         />
         <div className="-mt-2 text-right text-sm">
-          <Link href="/recuperar-palavra-passe" className="text-brand underline-offset-4 hover:underline">
-            Esqueceu-se da palavra-passe?
+          {/* MVP sem e-mail: a palavra-passe é redefinida pela administração. */}
+          <Link href="/contactos" className="text-brand underline-offset-4 hover:underline">
+            Esqueceu-se da palavra-passe? Contacte-nos
           </Link>
         </div>
         <Button type="submit" size="lg" disabled={pending} className="w-full">

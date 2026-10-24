@@ -1,7 +1,8 @@
 /**
  * Configuração do Better Auth.
  *
- * - E-mail/palavra-passe com verificação obrigatória e recuperação por e-mail.
+ * - E-mail/palavra-passe. MVP sem envio de e-mails: não há verificação do endereço nem
+ *   recuperação por e-mail — o administrador redefine a palavra-passe na gestão de utilizadores.
  * - Plugin `admin`: perfis admin | consultor | cliente e banir/activar contas.
  * - Rate limit guardado na BD (tabela rate_limit): em serverless a memória não é
  *   partilhada entre instâncias, por isso um contador em memória não protegeria nada.
@@ -13,12 +14,9 @@ import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { admin } from "better-auth/plugins";
 import { appBaseUrl, env } from "@/env";
-import { ResetPasswordEmail } from "@/emails/reset-password";
-import { VerifyEmail } from "@/emails/verify-email";
 import { normalizePhone } from "@/lib/validations/common";
 import { db } from "@/server/db/client";
 import * as schema from "@/server/db/schema";
-import { sendEmail } from "@/server/email/send-email";
 import { ac, roles } from "@/lib/permissions";
 import { createClientProfileFromSignUp, validateSignUpBody } from "./sign-up";
 
@@ -40,33 +38,11 @@ export const auth = betterAuth({
 
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: true,
+    requireEmailVerification: false,
+    // Após o registo o cliente fica logo com sessão iniciada.
+    autoSignIn: true,
     minPasswordLength: 8,
     maxPasswordLength: 128,
-    // Após redefinir a palavra-passe, termina todas as sessões abertas (ex.: num computador partilhado).
-    revokeSessionsOnPasswordReset: true,
-    resetPasswordTokenExpiresIn: 60 * 60,
-    sendResetPassword: async ({ user, url }) => {
-      await sendEmail({
-        to: user.email,
-        subject: "Redefinição da palavra-passe — Dabambi Consultoria",
-        react: ResetPasswordEmail({ nome: user.name, url }),
-      });
-    },
-  },
-
-  emailVerification: {
-    sendOnSignUp: true,
-    sendOnSignIn: true,
-    autoSignInAfterVerification: true,
-    expiresIn: 60 * 60,
-    sendVerificationEmail: async ({ user, url }) => {
-      await sendEmail({
-        to: user.email,
-        subject: "Confirme o seu e-mail — Dabambi Consultoria",
-        react: VerifyEmail({ nome: user.name, url }),
-      });
-    },
   },
 
   user: {
@@ -95,8 +71,6 @@ export const auth = betterAuth({
     customRules: {
       "/sign-in/email": { window: 60, max: 5 },
       "/sign-up/email": { window: 10 * 60, max: 5 },
-      "/request-password-reset": { window: 10 * 60, max: 3 },
-      "/send-verification-email": { window: 10 * 60, max: 3 },
     },
   },
 

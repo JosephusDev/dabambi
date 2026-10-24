@@ -1,4 +1,4 @@
-# Serviços de DESENVOLVIMENTO apenas (PostgreSQL, MinIO e Mailpit).
+# Serviços de DESENVOLVIMENTO. No MVP a aplicação só depende do PostgreSQL.
 # A aplicação corre fora do Docker com `bun dev`.
 name: dabambi
 
@@ -22,50 +22,5 @@ services:
       timeout: 3s
       retries: 10
 
-  minio:
-    # As imagens oficiais minio/minio deixaram de ser publicadas;
-    # esta é o mesmo MinIO compilado a partir do código-fonte pela Chainguard.
-    image: cgr.dev/chainguard/minio:latest
-    command: ["server", "/data", "--console-address", ":9001"]
-    environment:
-      MINIO_ROOT_USER: dabambi
-      MINIO_ROOT_PASSWORD: dabambi-dev-secret
-      # Permite uploads directos do browser (URL pré-assinada) a partir da app local.
-      MINIO_API_CORS_ALLOW_ORIGIN: http://localhost:3000
-    ports:
-      - "9000:9000" # API S3
-      - "9001:9001" # consola web
-    volumes:
-      - miniodata:/data
-
-  minio-init:
-    # Cria o bucket de forma idempotente e termina.
-    image: amazon/aws-cli:latest
-    depends_on: [minio]
-    environment:
-      AWS_ACCESS_KEY_ID: dabambi
-      AWS_SECRET_ACCESS_KEY: dabambi-dev-secret
-      AWS_DEFAULT_REGION: us-east-1
-    entrypoint: ["/bin/sh", "-c"]
-    command:
-      - |
-        until aws --endpoint-url http://minio:9000 s3api list-buckets >/dev/null 2>&1; do
-          echo "A aguardar o MinIO..."; sleep 2
-        done
-        aws --endpoint-url http://minio:9000 s3api head-bucket --bucket dabambi-documentos 2>/dev/null \
-          || aws --endpoint-url http://minio:9000 s3api create-bucket --bucket dabambi-documentos
-        echo "Bucket dabambi-documentos pronto."
-    restart: "no"
-
-  mailpit:
-    image: axllent/mailpit:v1.31
-    environment:
-      MP_SMTP_AUTH_ACCEPT_ANY: 1
-      MP_SMTP_AUTH_ALLOW_INSECURE: 1
-    ports:
-      - "1025:1025" # SMTP
-      - "8025:8025" # interface web
-
 volumes:
   pgdata:
-  miniodata:

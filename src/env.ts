@@ -33,22 +33,6 @@ const serverSchema = z
     VERCEL_BRANCH_URL: z.string().optional(),
     VERCEL_PROJECT_PRODUCTION_URL: z.string().optional(),
 
-    // E-mail
-    EMAIL_PROVIDER: z.enum(["smtp", "resend"]).default("smtp"),
-    EMAIL_FROM: z.string().min(3),
-    ADMIN_NOTIFY_EMAIL: z.email(),
-    SMTP_HOST: z.string().default("localhost"),
-    SMTP_PORT: z.coerce.number().int().positive().default(1025),
-    RESEND_API_KEY: z.string().optional(),
-
-    // Armazenamento S3 (MinIO / Cloudflare R2)
-    S3_ENDPOINT: z.url(),
-    S3_REGION: z.string().default("auto"),
-    S3_ACCESS_KEY_ID: z.string().min(1),
-    S3_SECRET_ACCESS_KEY: z.string().min(1),
-    S3_BUCKET: z.string().min(3),
-    S3_FORCE_PATH_STYLE: z.stringbool().default(false),
-
     // Cron
     CRON_SECRET: z
       .string()
@@ -57,9 +41,6 @@ const serverSchema = z
       .or(z.literal("").transform(() => undefined)),
   })
   .superRefine((env, ctx) => {
-    if (env.EMAIL_PROVIDER === "resend" && !env.RESEND_API_KEY) {
-      ctx.addIssue({ code: "custom", path: ["RESEND_API_KEY"], message: "Obrigatória quando EMAIL_PROVIDER=resend." });
-    }
     if (env.VERCEL_ENV === "production" && !env.CRON_SECRET) {
       ctx.addIssue({ code: "custom", path: ["CRON_SECRET"], message: "Obrigatória em produção." });
     }

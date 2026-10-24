@@ -33,7 +33,7 @@ export default function PrivacidadePage() {
           <h2>3. Dados que recolhemos</h2>
           <ul>
             <li>Identificação e contacto: nome, e-mail, telefone, NIF, empresa e morada.</li>
-            <li>Dados de utilização do serviço: marcações, pedidos, propostas, mensagens e documentos enviados.</li>
+            <li>Dados de utilização do serviço: marcações, pedidos, propostas e mensagens.</li>
             <li>
               Dados técnicos mínimos de segurança (ex.: sessão e endereço IP, guardado de forma cifrada para limitar
               abusos).
@@ -56,9 +56,8 @@ export default function PrivacidadePage() {
         <section>
           <h2>5. Segurança e confidencialidade</h2>
           <p>
-            As comunicações são cifradas (HTTPS), as palavras-passe nunca são guardadas em texto simples, os documentos
-            ficam num armazenamento privado e só são descarregáveis por ligações temporárias, e cada cliente só tem
-            acesso aos seus próprios dados. Os registos técnicos (logs) não contêm dados pessoais desnecessários.
+            As comunicações são cifradas (HTTPS), as palavras-passe nunca são guardadas em texto simples, e cada cliente
+            só tem acesso aos seus próprios dados. Os registos técnicos (logs) não contêm dados pessoais desnecessários.
           </p>
         </section>
         <section>
@@ -79,8 +78,7 @@ export default function PrivacidadePage() {
           <h2>8. Partilha com terceiros</h2>
           <p>
             Não vendemos dados pessoais. Recorremos apenas a prestadores técnicos necessários ao funcionamento do site
-            (alojamento, base de dados, envio de e-mail e armazenamento de ficheiros), vinculados a deveres de
-            confidencialidade.
+            (alojamento e base de dados), vinculados a deveres de confidencialidade.
           </p>
         </section>
       </article>
