@@ -64,7 +64,7 @@ export function ContactForm() {
           label={
             <span>
               Autorizo o tratamento dos meus dados para responder a este pedido, nos termos da{" "}
-              <Link href="/privacidade" className="text-brand underline underline-offset-4">
+              <Link href="/privacidade" className="text-brand-blue underline underline-offset-4">
                 Política de Privacidade
               </Link>
               .

@@ -6,7 +6,8 @@
 
 /*
  * Design system Dabambi (tokens shadcn/ui em OKLCH).
- * Primária: âmbar dourado #E0981A. Secundária institucional: azul-escuro #14213D (sidebar e rodapé).
+ * Primária: âmbar dourado #E0981A. Azul da marca (logótipo): #0737B2; azul-escuro #0A2A7A nas
+ * superfícies escuras (topo, rodapé, sidebar).
  * Regras WCAG 2.1 AA:
  *  - texto sobre o primário usa --primary-foreground escuro (7,6:1), NUNCA branco (2,4:1);
  *  - texto destacado/links sobre branco usa --brand-text (#8A5A0C, 5,9:1), nunca o primário;
@@ -53,6 +54,9 @@
   --color-brand: var(--brand-text);
   --color-navy: var(--navy);
   --color-navy-foreground: var(--navy-foreground);
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-blue-soft: var(--brand-blue-soft);
+  --color-brand-blue-surface: var(--brand-blue-surface);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-info: var(--info);
@@ -97,8 +101,12 @@
   --brand-text: oklch(0.508 0.105 71.8); /* #8A5A0C */
 
   /* Azul-escuro institucional (só como cor secundária, com texto claro) */
-  --navy: oklch(0.252 0.056 264); /* #14213D */
-  --navy-foreground: oklch(0.934 0.013 266.7); /* #E5E9F2 — 13,1:1 */
+  --navy: oklch(0.324 0.141 263.7); /* #0A2A7A — azul do logótipo, escurecido */
+  --navy-foreground: oklch(0.955 0.021 268.4); /* #EAF0FF — 11,3:1 */
+  --brand-blue: oklch(0.405 0.199 263.6); /* #0737B2 — azul do logótipo; 9,5:1 sobre branco */
+  --brand-blue-soft: oklch(0.955 0.021 268.4); /* #EAF0FF */
+  /* Superfície azul sólida com texto branco (9,5:1) — igual nos dois modos. */
+  --brand-blue-surface: oklch(0.405 0.199 263.6);
 
   /* Semânticas (distintas do âmbar para não confundir avisos com a marca) */
   --success: oklch(0.95 0.05 155);
@@ -110,19 +118,19 @@
 
   /* Gráficos: primária, azul-escuro, verde, cinzento, âmbar claro */
   --chart-1: oklch(0.733 0.15 73.8);
-  --chart-2: oklch(0.375 0.085 264.5);
+  --chart-2: oklch(0.405 0.199 263.6);
   --chart-3: oklch(0.627 0.17 149.2);
   --chart-4: oklch(0.661 0.026 262.1);
   --chart-5: oklch(0.856 0.111 82.2);
 
   /* Sidebar em azul-escuro, com destaque dourado */
-  --sidebar: oklch(0.252 0.056 264);
+  --sidebar: oklch(0.324 0.141 263.7);
   --sidebar-foreground: oklch(0.934 0.013 266.7);
   --sidebar-primary: oklch(0.733 0.15 73.8);
   --sidebar-primary-foreground: oklch(0.192 0.028 71.3);
-  --sidebar-accent: oklch(0.319 0.074 264);
+  --sidebar-accent: oklch(0.4 0.15 263.7);
   --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.375 0.085 264.5);
+  --sidebar-border: oklch(0.42 0.13 263.7);
   --sidebar-ring: oklch(0.733 0.15 73.8);
 }
 
@@ -148,8 +156,11 @@
   --accent-foreground: oklch(0.956 0.032 82.8);
   --brand-text: oklch(0.809 0.139 79.2); /* #F0B54A — legível sobre fundo escuro */
 
-  --navy: oklch(0.2 0.045 264);
-  --navy-foreground: oklch(0.934 0.013 266.7);
+  --navy: oklch(0.24 0.1 263.7);
+  --navy-foreground: oklch(0.955 0.021 268.4);
+  --brand-blue: oklch(0.726 0.141 267.2); /* #7FA2FF — 8:1 sobre fundo escuro */
+  --brand-blue-soft: oklch(0.26 0.07 264);
+  --brand-blue-surface: oklch(0.405 0.199 263.6);
 
   --success: oklch(0.3 0.06 155);
   --success-foreground: oklch(0.88 0.1 155);
@@ -159,19 +170,25 @@
   --warning-foreground: oklch(0.9 0.1 90);
 
   --chart-1: oklch(0.733 0.15 73.8);
-  --chart-2: oklch(0.589 0.112 264.4); /* azul mais claro: o #14213D desapareceria no fundo escuro */
+  --chart-2: oklch(0.6 0.16 264); /* azul mais claro: o escuro desapareceria no fundo escuro */
   --chart-3: oklch(0.7 0.17 150);
   --chart-4: oklch(0.6 0.02 262);
   --chart-5: oklch(0.856 0.111 82.2);
 
-  --sidebar: oklch(0.2 0.045 264);
+  --sidebar: oklch(0.24 0.1 263.7);
   --sidebar-foreground: oklch(0.934 0.013 266.7);
   --sidebar-primary: oklch(0.733 0.15 73.8);
   --sidebar-primary-foreground: oklch(0.192 0.028 71.3);
-  --sidebar-accent: oklch(0.28 0.06 264);
+  --sidebar-accent: oklch(0.32 0.12 263.7);
   --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.32 0.06 264);
+  --sidebar-border: oklch(0.34 0.11 263.7);
   --sidebar-ring: oklch(0.733 0.15 73.8);
+}
+
+/* Padrão de pontos subtil para fundos de secção (só CSS, sem imagens: leve em redes lentas). */
+@utility bg-dots {
+  background-image: radial-gradient(color-mix(in oklch, var(--foreground) 9%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 
 @layer base {

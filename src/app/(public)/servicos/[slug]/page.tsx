@@ -37,7 +37,7 @@ export default async function ServicoPage({ params }: PageProps<"/servicos/[slug
   return (
     <article className="mx-auto max-w-3xl px-4 py-12">
       <nav aria-label="Caminho" className="text-sm">
-        <Link href="/servicos" className="text-brand underline-offset-4 hover:underline">
+        <Link href="/servicos" className="text-brand-blue underline-offset-4 hover:underline">
           Serviços
         </Link>
         <span aria-hidden> / </span>

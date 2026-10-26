@@ -140,7 +140,7 @@ export function SignUpForm() {
           label={
             <span>
               Li e aceito a{" "}
-              <Link href="/privacidade" className="text-brand underline underline-offset-4" target="_blank">
+              <Link href="/privacidade" className="text-brand-blue underline underline-offset-4" target="_blank">
                 Política de Privacidade
               </Link>{" "}
               e autorizo o tratamento dos meus dados pela Dabambi Consultoria.

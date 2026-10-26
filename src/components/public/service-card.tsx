@@ -31,7 +31,7 @@ export function ServiceCard({ nome, slug, descricao, precoReferencia, duracaoMin
       <CardFooter>
         <Link
           href={`/servicos/${slug}`}
-          className="inline-flex items-center gap-1 rounded-sm font-medium text-brand underline-offset-4 hover:underline"
+          className="inline-flex items-center gap-1 rounded-sm font-medium text-brand-blue underline-offset-4 hover:underline"
         >
           Saber mais <span className="sr-only">sobre {nome}</span>
           <ArrowRight className="size-4" aria-hidden />

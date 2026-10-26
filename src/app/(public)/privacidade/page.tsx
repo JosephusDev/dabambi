@@ -10,13 +10,17 @@ export const metadata: Metadata = {
 export default function PrivacidadePage() {
   return (
     <>
-      <PageHeader title="Política de Privacidade" description="Última actualização: Outubro de 2026." />
+      <PageHeader
+        eyebrow="Privacidade"
+        title="Política de Privacidade"
+        description="Última actualização: Outubro de 2026."
+      />
       <article className="mx-auto max-w-3xl space-y-8 px-4 py-12 leading-relaxed [&_h2]:text-xl [&_h2]:font-semibold [&_li]:ml-5 [&_li]:list-disc [&_p]:mt-2 [&_ul]:mt-2">
         <section>
           <h2>1. Responsável pelo tratamento</h2>
           <p>
             {site.name}, com sede em {site.contactos.morada}. Contacto para questões de privacidade:{" "}
-            <a className="text-brand underline underline-offset-4" href={`mailto:${site.contactos.email}`}>
+            <a className="text-brand-blue underline underline-offset-4" href={`mailto:${site.contactos.email}`}>
               {site.contactos.email}
             </a>
             .

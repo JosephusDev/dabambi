@@ -4,6 +4,7 @@
  * Sidebar colapsável das áreas autenticadas (componente Sidebar do shadcn).
  * Em telemóvel abre como Sheet; em desktop colapsa para ícones (estado guardado num cookie).
  */
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/layout/logo";
@@ -39,7 +40,11 @@ export function AppSidebar({ role, user }: Props) {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="h-16 justify-center">
-        <Logo href={home} className="px-1 group-data-[collapsible=icon]:[&>span]:hidden" />
+        {/* Sidebar expandida: logótipo completo (versão clara); colapsada: só o símbolo. */}
+        <Logo href={home} tone="light" height={36} className="px-1 group-data-[collapsible=icon]:hidden" />
+        <Link href={home} className="hidden justify-center group-data-[collapsible=icon]:flex">
+          <Image src="/logo.svg" alt="Dabambi — início" width={28} height={28} />
+        </Link>
       </SidebarHeader>
       <SidebarContent>
         {NAV_BY_ROLE[role].map((group) => (

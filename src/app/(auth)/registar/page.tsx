@@ -19,7 +19,7 @@ export default function RegistarPage() {
       </CardContent>
       <CardFooter className="justify-center text-sm">
         Já tem conta?&nbsp;
-        <Link href="/entrar" className="font-medium text-brand underline-offset-4 hover:underline">
+        <Link href="/entrar" className="font-medium text-brand-blue underline-offset-4 hover:underline">
           Entrar
         </Link>
       </CardFooter>

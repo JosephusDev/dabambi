@@ -18,7 +18,8 @@ export default async function ServicosPage() {
   return (
     <>
       <PageHeader
-        title="Serviços"
+        eyebrow="Serviços"
+        title="Serviços com marcação online"
         description="Os preços indicados são valores de referência. Cada proposta é ajustada à dimensão e às necessidades da sua empresa."
       />
       <div className="mx-auto max-w-6xl px-4 py-12">

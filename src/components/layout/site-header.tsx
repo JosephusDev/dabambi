@@ -1,41 +1,69 @@
 /**
- * Cabeçalho do site público. Server Component estático (não lê a sessão),
- * para que as páginas institucionais possam ser pré-renderizadas.
+ * Cabeçalho do site público: barra de contactos + navegação.
+ * Server Component estático (não lê a sessão), para as páginas poderem ser pré-renderizadas.
  */
+import { Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { site } from "@/lib/site";
 import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
 import { PUBLIC_NAV } from "./public-nav";
 import { ThemeToggle } from "./theme-toggle";
 
 export function SiteHeader() {
+  const c = site.contactos;
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+    <header className="sticky top-0 z-40">
       <a
         href="#conteudo"
-        className="sr-only rounded-md bg-primary px-3 py-2 text-primary-foreground focus:not-sr-only focus:absolute focus:top-2 focus:left-2"
+        className="sr-only rounded-md bg-primary px-3 py-2 text-primary-foreground focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50"
       >
         Saltar para o conteúdo
       </a>
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
-        <Logo />
-        <nav aria-label="Principal" className="ml-6 hidden items-center gap-1 md:flex">
-          {PUBLIC_NAV.map((item) => (
-            <Button key={item.href} variant="ghost" asChild>
-              <Link href={item.href}>{item.label}</Link>
+
+      {/* Barra de contactos: num negócio local, telefone e morada são o que mais se procura. */}
+      <div className="hidden bg-navy text-navy-foreground md:block">
+        <div className="mx-auto flex h-9 max-w-7xl items-center gap-6 px-4 text-xs">
+          <span className="inline-flex items-center gap-1.5">
+            <MapPin className="size-3.5 text-primary" aria-hidden />
+            {c.morada} · {c.referencia}
+          </span>
+          <a href={c.telefones[0].href} className="ml-auto inline-flex items-center gap-1.5 hover:underline">
+            <Phone className="size-3.5 text-primary" aria-hidden />
+            {c.telefones[0].label}
+          </a>
+          <a href={`mailto:${c.email}`} className="inline-flex items-center gap-1.5 hover:underline">
+            <Mail className="size-3.5 text-primary" aria-hidden />
+            {c.email}
+          </a>
+        </div>
+      </div>
+
+      <div className="border-b bg-background/90 backdrop-blur-md supports-[backdrop-filter]:bg-background/75">
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 md:h-20">
+          <Logo height={44} eager className="md:[&_img]:h-[52px] md:[&_img]:w-auto" />
+          <nav aria-label="Principal" className="ml-8 hidden items-center gap-1 lg:flex">
+            {PUBLIC_NAV.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="rounded-full px-4 py-2 text-sm font-medium text-foreground/80 transition-colors hover:bg-brand-blue-soft hover:text-brand-blue"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="ml-auto flex items-center gap-1.5">
+            <ThemeToggle />
+            <Button variant="ghost" asChild className="hidden rounded-full sm:inline-flex">
+              <Link href="/area-reservada">Área do cliente</Link>
             </Button>
-          ))}
-        </nav>
-        <div className="ml-auto flex items-center gap-1">
-          <ThemeToggle />
-          <Button variant="ghost" asChild className="hidden sm:inline-flex">
-            <Link href="/area-reservada">Entrar</Link>
-          </Button>
-          <Button asChild className="hidden sm:inline-flex">
-            <Link href="/cliente/marcar">Marcar reunião</Link>
-          </Button>
-          <MobileNav />
+            <Button asChild className="hidden rounded-full px-5 sm:inline-flex">
+              <Link href="/cliente/marcar">Marcar reunião</Link>
+            </Button>
+            <MobileNav />
+          </div>
         </div>
       </div>
     </header>

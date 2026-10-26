@@ -18,7 +18,11 @@ export default async function EquipaPage() {
 
   return (
     <>
-      <PageHeader title="A nossa equipa" description="Consultores com experiência no tecido empresarial do Uíge." />
+      <PageHeader
+        eyebrow="Equipa"
+        title="A nossa equipa"
+        description="Consultores com experiência no tecido empresarial do Uíge."
+      />
       <div className="mx-auto max-w-6xl px-4 py-12">
         {equipa.length === 0 ? (
           <p className="text-muted-foreground">A equipa será apresentada brevemente.</p>
@@ -37,7 +41,7 @@ export default async function EquipaPage() {
                       <CardTitle>
                         <h2 className="text-lg">{c.nome}</h2>
                       </CardTitle>
-                      <CardDescription className="text-brand">{c.especialidade}</CardDescription>
+                      <CardDescription className="text-brand-blue">{c.especialidade}</CardDescription>
                     </div>
                   </CardHeader>
                   {c.bio ? (

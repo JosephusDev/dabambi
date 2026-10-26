@@ -1,6 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t">
-  <title id="t">Dabambi Consultoria</title>
-  <!-- Logótipo provisório: substituir este ficheiro pelo logótipo oficial (mesmo nome). -->
-  <rect width="64" height="64" rx="14" fill="#14213D"/>
-  <path d="M18 14h14c11 0 18 7.2 18 18s-7 18-18 18H18V14Zm9 8v20h5c5.8 0 9-3.8 9-10s-3.2-10-9-10h-5Z" fill="#E0981A"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#0737B2"/>
+  <path d="M18 14h14c11 0 18 7.2 18 18s-7 18-18 18H18V14Zm9 8v20h5c5.8 0 9-3.8 9-10s-3.2-10-9-10h-5Z" fill="#FDB105"/>
 </svg>

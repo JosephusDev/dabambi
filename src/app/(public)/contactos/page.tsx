@@ -2,7 +2,6 @@ import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/public/contact-form";
 import { PageHeader } from "@/components/public/page-header";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -14,55 +13,73 @@ export default function ContactosPage() {
   const c = site.contactos;
   return (
     <>
-      <PageHeader title="Contactos" description="Responderemos em até um dia útil." />
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 lg:grid-cols-[1fr_1.4fr]">
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              <h2>Onde estamos</h2>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className="space-y-4 text-sm">
-              <li className="flex gap-3">
-                <MapPin className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
-                <span>{c.morada}</span>
-              </li>
-              <li className="flex gap-3">
-                <Phone className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
-                <a href={c.telefoneHref} className="underline-offset-4 hover:underline">
-                  {c.telefone}
+      <PageHeader
+        eyebrow="Contactos"
+        title="Fale connosco"
+        description="Ligue, envie uma mensagem pelo WhatsApp ou preencha o formulário. Respondemos em até um dia útil."
+      />
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-14 lg:grid-cols-[1fr_1.4fr]">
+        <address className="space-y-4 not-italic">
+          <a
+            href={c.whatsappHref}
+            target="_blank"
+            rel="noopener"
+            className="flex items-center gap-4 rounded-2xl bg-brand-blue-surface p-5 text-white transition hover:opacity-95"
+          >
+            <span className="flex size-11 items-center justify-center rounded-xl bg-white/15">
+              <MessageCircle className="size-5" aria-hidden />
+            </span>
+            <span>
+              <strong className="block">WhatsApp</strong>
+              <span className="text-sm text-white/85">Resposta mais rápida</span>
+              <span className="sr-only"> (abre numa nova janela)</span>
+            </span>
+          </a>
+          <div className="space-y-5 rounded-2xl border bg-card p-6 text-sm">
+            <p className="flex gap-3">
+              <MapPin className="mt-0.5 size-5 shrink-0 text-brand-blue" aria-hidden />
+              <span>
+                <strong className="block">{c.morada}</strong>
+                <span className="text-muted-foreground">{c.referencia}</span>
+                <a
+                  href={c.mapaHref}
+                  target="_blank"
+                  rel="noopener"
+                  className="mt-1 block font-medium text-brand-blue hover:underline"
+                >
+                  Abrir no mapa<span className="sr-only"> (abre numa nova janela)</span>
                 </a>
-              </li>
-              <li className="flex gap-3">
-                <MessageCircle className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
-                <a href={c.whatsappHref} className="underline-offset-4 hover:underline" rel="noopener" target="_blank">
-                  WhatsApp<span className="sr-only"> (abre numa nova janela)</span>
-                </a>
-              </li>
-              <li className="flex gap-3">
-                <Mail className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
-                <a href={`mailto:${c.email}`} className="underline-offset-4 hover:underline">
-                  {c.email}
-                </a>
-              </li>
-              <li className="flex gap-3">
-                <Clock className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden />
-                <span>{c.horario}</span>
-              </li>
-            </ul>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              <h2>Envie-nos uma mensagem</h2>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="relative">
-            <ContactForm />
-          </CardContent>
-        </Card>
+              </span>
+            </p>
+            <p className="flex gap-3">
+              <Phone className="mt-0.5 size-5 shrink-0 text-brand-blue" aria-hidden />
+              <span className="flex flex-col">
+                {c.telefones.map((t) => (
+                  <a key={t.href} href={t.href} className="font-medium hover:underline">
+                    {t.label}
+                  </a>
+                ))}
+              </span>
+            </p>
+            <p className="flex gap-3">
+              <Mail className="mt-0.5 size-5 shrink-0 text-brand-blue" aria-hidden />
+              <a href={`mailto:${c.email}`} className="font-medium hover:underline">
+                {c.email}
+              </a>
+            </p>
+            <p className="flex gap-3">
+              <Clock className="mt-0.5 size-5 shrink-0 text-brand-blue" aria-hidden />
+              <span>{c.horario}</span>
+            </p>
+          </div>
+        </address>
+        <section aria-labelledby="form-titulo" className="relative rounded-3xl border bg-card p-6 sm:p-8">
+          <h2 id="form-titulo" className="text-xl font-semibold">
+            Envie-nos uma mensagem
+          </h2>
+          <p className="mt-1 mb-6 text-sm text-muted-foreground">Os campos assinalados são obrigatórios.</p>
+          <ContactForm />
+        </section>
       </div>
     </>
   );

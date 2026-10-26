@@ -1,30 +1,41 @@
 /**
- * Logótipo (ficheiro substituível em /public/logo.svg) + nome em texto.
- * O nome fica em HTML (e não dentro do SVG) para se adaptar ao modo claro/escuro.
+ * Logótipo oficial (public/brand). Duas versões, geradas a partir de public/logotipo.jpeg:
+ *  - logo-dabambi.png: azul + amarelo, para fundos claros;
+ *  - logo-dabambi-claro.png: branco + amarelo, para fundos escuros.
+ * `tone="auto"` alterna entre as duas consoante o modo claro/escuro.
  */
 import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-export function Logo({
-  className,
-  href = "/",
-  showName = true,
-}: {
+const LARGURA = 600;
+const ALTURA = 261;
+
+type Props = {
   className?: string;
   href?: string;
-  showName?: boolean;
-}) {
+  /** auto: segue o tema · light: sempre a versão clara (fundos escuros). */
+  tone?: "auto" | "light";
+  /** Altura em píxeis (a largura acompanha a proporção). */
+  height?: number;
+  /** Carregar já (acima da dobra). */
+  eager?: boolean;
+};
+
+export function Logo({ className, href = "/", tone = "auto", height = 40, eager = false }: Props) {
+  const width = Math.round((height * LARGURA) / ALTURA);
+  const comum = { width, height, loading: eager ? "eager" : "lazy" } as const;
+  const alt = "Dabambi Consultoria Empresarial";
+
   return (
-    <Link href={href} className={cn("inline-flex items-center gap-2 rounded-md font-semibold", className)}>
-      {/* SVG não precisa de optimização; `loading="eager"` porque aparece acima da dobra. */}
-      <Image src="/logo.svg" alt="" width={32} height={32} unoptimized loading="eager" />
-      {showName ? (
-        <span className="leading-tight">
-          Dabambi <span className="font-normal opacity-80">Consultoria</span>
-        </span>
+    <Link href={href} className={cn("inline-flex shrink-0 items-center rounded-md", className)}>
+      {tone === "light" ? (
+        <Image src="/brand/logo-dabambi-claro.png" alt={alt} {...comum} />
       ) : (
-        <span className="sr-only">Dabambi Consultoria — início</span>
+        <>
+          <Image src="/brand/logo-dabambi.png" alt={alt} {...comum} className="dark:hidden" />
+          <Image src="/brand/logo-dabambi-claro.png" alt="" aria-hidden {...comum} className="hidden dark:block" />
+        </>
       )}
     </Link>
   );

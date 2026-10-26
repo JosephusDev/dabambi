@@ -61,7 +61,7 @@ export function SignInForm() {
         />
         <div className="-mt-2 text-right text-sm">
           {/* MVP sem e-mail: a palavra-passe é redefinida pela administração. */}
-          <Link href="/contactos" className="text-brand underline-offset-4 hover:underline">
+          <Link href="/contactos" className="text-brand-blue underline-offset-4 hover:underline">
             Esqueceu-se da palavra-passe? Contacte-nos
           </Link>
         </div>
