@@ -1,0 +1,32 @@
+/*
+ * Liga o tema "forma" do FullCalendar aos tokens do design system (shadcn).
+ * Como os tokens mudam com a classe .dark, o calendário acompanha o modo claro/escuro.
+ */
+.agenda-dabambi {
+  --fc-forma-primary: var(--brand-blue-surface);
+  --fc-forma-primary-over: color-mix(in oklch, var(--brand-blue-surface), black 10%);
+  --fc-forma-primary-down: color-mix(in oklch, var(--brand-blue-surface), black 20%);
+  --fc-forma-primary-foreground: #ffffff;
+
+  --fc-forma-event: var(--brand-blue-surface);
+  --fc-forma-event-contrast: #ffffff;
+  --fc-forma-background-event: var(--brand-blue-soft);
+  --fc-forma-highlight: color-mix(in oklch, var(--primary), transparent 70%);
+
+  --fc-forma-background: var(--card);
+  --fc-forma-faint: color-mix(in oklch, var(--foreground), transparent 97%);
+  --fc-forma-muted: color-mix(in oklch, var(--foreground), transparent 93%);
+  --fc-forma-strong: color-mix(in oklch, var(--foreground), transparent 88%);
+  --fc-forma-stronger: color-mix(in oklch, var(--foreground), transparent 84%);
+  --fc-forma-strongest: color-mix(in oklch, var(--foreground), transparent 80%);
+
+  --fc-forma-foreground: var(--foreground);
+  --fc-forma-faint-foreground: var(--muted-foreground);
+  --fc-forma-muted-foreground: var(--muted-foreground);
+
+  --fc-forma-border: var(--border);
+  --fc-forma-muted-border: var(--border);
+  --fc-forma-strong-border: var(--input);
+
+  font-size: 0.875rem;
+}

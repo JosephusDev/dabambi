@@ -10,6 +10,7 @@ import { type Control, Controller, type FieldPath, type FieldValues } from "reac
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldContent, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
 type BaseProps<T extends FieldValues> = {
@@ -115,6 +116,45 @@ export function FormCheckbox<T extends FieldValues>({ control, name, label, desc
               {description ? <FieldDescription>{description}</FieldDescription> : null}
               {fieldState.error ? <FieldError id={errId} errors={[fieldState.error]} /> : null}
             </FieldContent>
+          </Field>
+        );
+      }}
+    />
+  );
+}
+
+export function FormSelect<T extends FieldValues>({
+  control,
+  name,
+  label,
+  description,
+  opcoes,
+  placeholder,
+}: BaseProps<T> & { opcoes: readonly { value: string; label: string }[]; placeholder?: string }) {
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field, fieldState }) => {
+        const id = `campo-${name}`;
+        const errId = fieldState.error ? `${id}-erro` : undefined;
+        return (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor={id}>{label}</FieldLabel>
+            <Select name={field.name} value={(field.value as string | undefined) ?? ""} onValueChange={field.onChange}>
+              <SelectTrigger id={id} aria-invalid={fieldState.invalid} aria-describedby={errId} onBlur={field.onBlur}>
+                <SelectValue placeholder={placeholder ?? "Escolha uma opção"} />
+              </SelectTrigger>
+              <SelectContent>
+                {opcoes.map((o) => (
+                  <SelectItem key={o.value} value={o.value}>
+                    {o.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {description ? <FieldDescription>{description}</FieldDescription> : null}
+            {fieldState.error ? <FieldError id={errId} errors={[fieldState.error]} /> : null}
           </Field>
         );
       }}

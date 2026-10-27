@@ -49,3 +49,15 @@ export const TIPO_CLIENTE_LABEL: Record<TipoCliente, string> = {
   empresa: "Empresa",
   particular: "Particular",
 };
+
+/**
+ * Cor sólida por estado da marcação (agenda e legenda), da mesma família dos Badges.
+ * No FullCalendar 7 o tema deriva desta cor o fundo claro e a barra lateral do evento.
+ */
+export const COR_ESTADO_MARCACAO: Record<EstadoMarcacao, string> = {
+  pendente: "#E0981A",
+  confirmada: "#16A34A",
+  reagendada: "#0737B2",
+  cancelada: "#DC2626",
+  concluida: "#737373",
+};
