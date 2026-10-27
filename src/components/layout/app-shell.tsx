@@ -7,6 +7,7 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import type { Role } from "@/lib/roles";
 import { AppSidebar } from "./app-sidebar";
+import { NotificationBell } from "./notification-bell";
 import { ThemeToggle } from "./theme-toggle";
 
 type Props = { role: Role; user: { name: string; email: string }; children: ReactNode };
@@ -24,6 +25,7 @@ export async function AppShell({ role, user, children }: Props) {
           <Separator orientation="vertical" className="h-5" />
           <span className="text-sm text-muted-foreground">Dabambi Consultoria</span>
           <div className="ml-auto flex items-center gap-1">
+            <NotificationBell />
             <ThemeToggle />
           </div>
         </header>

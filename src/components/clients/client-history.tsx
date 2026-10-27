@@ -92,8 +92,8 @@ export function ClientHistory({ detalhe }: { detalhe: Detalhe }) {
         <Vazio
           texto={
             totalConversas === 0
-              ? "Sem conversas."
-              : `${totalConversas} conversa(s). A troca de mensagens fica disponível na iteração 3.`
+              ? "Sem conversas com este cliente."
+              : `${totalConversas} conversa(s). Consulte-as em Mensagens.`
           }
         />
       </TabsContent>

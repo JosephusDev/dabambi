@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, FilePlus } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -27,7 +27,17 @@ export default async function ConsultorClienteFichaPage({ params }: PageProps<"/
           <ArrowLeft aria-hidden /> Clientes
         </Link>
       </Button>
-      <PageTitle title={detalhe.ficha.nomeEmpresa ?? detalhe.ficha.nome} description="Ficha do cliente e histórico." />
+      <PageTitle
+        title={detalhe.ficha.nomeEmpresa ?? detalhe.ficha.nome}
+        description="Ficha do cliente e histórico."
+        actions={
+          <Button asChild>
+            <Link href={`/consultor/propostas/nova?cliente=${detalhe.ficha.id}`}>
+              <FilePlus aria-hidden /> Nova proposta
+            </Link>
+          </Button>
+        }
+      />
       <div className="grid gap-6">
         <ClientSummary ficha={detalhe.ficha} />
         <ClientHistory detalhe={detalhe} />

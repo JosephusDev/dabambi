@@ -38,6 +38,13 @@ const nextConfig: NextConfig = {
   // Modelo de cache "clássico" (estático/ISR com `revalidate`) — ver README, secção Decisões.
   cacheComponents: false,
   poweredByHeader: false,
+  // O @react-pdf/renderer corre em Node.js e não deve ser empacotado pelo bundler.
+  serverExternalPackages: ["@react-pdf/renderer"],
+  // O logótipo é lido do disco ao gerar PDFs: tem de ir junto com a função na Vercel.
+  outputFileTracingIncludes: {
+    "/api/propostas/[id]/pdf": ["./public/brand/logo-dabambi.png"],
+    "/api/relatorios/[tipo]": ["./public/brand/logo-dabambi.png"],
+  },
   reactStrictMode: true,
   // O Turbopack processa o Tailwind CSS v4 directamente (sem PostCSS).
   turbopack: {

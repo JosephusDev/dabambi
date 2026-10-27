@@ -118,3 +118,13 @@ export async function deleteService(database: DbOrTx, id: string) {
     throw error;
   }
 }
+
+/** consultantId do utilizador (ou null). */
+export async function consultantIdOfUser(database: DbOrTx, userId: string) {
+  const [row] = await database
+    .select({ id: consultants.id })
+    .from(consultants)
+    .where(eq(consultants.userId, userId))
+    .limit(1);
+  return row?.id ?? null;
+}

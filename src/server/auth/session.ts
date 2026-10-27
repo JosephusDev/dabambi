@@ -84,3 +84,34 @@ export const requireConsultant = cache(async () => {
   if (!consultant) redirect("/entrar?erro=perfil");
   return { ...ctx, consultantId: consultant.id };
 });
+
+/**
+ * Contexto da equipa (admin ou consultor). Para o consultor inclui o consultantId da sessão,
+ * usado pelos serviços para limitar o que ele vê e altera.
+ */
+export const requireStaff = cache(async () => {
+  const ctx = await requireRole("admin", "consultor");
+  if (ctx.role === "consultor") {
+    const consultant = await db.query.consultants.findFirst({
+      columns: { id: true },
+      where: eq(consultants.userId, ctx.userId),
+    });
+    if (!consultant) redirect("/entrar?erro=perfil");
+    return { userId: ctx.userId, name: ctx.name, role: "consultor" as const, consultantId: consultant.id };
+  }
+  return { userId: ctx.userId, name: ctx.name, role: "admin" as const, consultantId: undefined };
+});
+
+/** Contexto das mensagens para qualquer perfil autenticado. */
+export async function requireMessagingCtx() {
+  const ctx = await requireUser();
+  if (ctx.role === "cliente") {
+    const c = await requireClient();
+    return { role: "cliente" as const, userId: c.userId, clientId: c.clientId };
+  }
+  if (ctx.role === "consultor") {
+    const c = await requireConsultant();
+    return { role: "consultor" as const, userId: c.userId, consultantId: c.consultantId };
+  }
+  return { role: "admin" as const, userId: ctx.userId };
+}
