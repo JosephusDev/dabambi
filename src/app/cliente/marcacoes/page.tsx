@@ -2,6 +2,7 @@ import { CalendarPlus, MapPin, Video } from "lucide-react";
 import Link from "next/link";
 import { PageTitle } from "@/components/layout/app-shell";
 import { CancelAppointmentButton } from "@/components/scheduling/cancel-appointment-button";
+import { FeedbackDialog } from "@/components/scheduling/feedback-dialog";
 import { AppointmentStatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
@@ -12,12 +13,22 @@ import { cancelMyAppointmentAction } from "@/server/actions/scheduling";
 import { requireClient } from "@/server/auth/session";
 import { db } from "@/server/db/client";
 import { listClientAppointments } from "@/server/services/appointments";
+import { ratedAppointmentIds } from "@/server/services/feedback";
 
 export const metadata = { title: "As minhas marcações" };
 
 type Marcacao = Awaited<ReturnType<typeof listClientAppointments>>[number];
 
-function Lista({ itens, futuras }: { itens: Marcacao[]; futuras: boolean }) {
+function Lista({
+  itens,
+  futuras,
+  avaliadas = new Map(),
+}: {
+  itens: Marcacao[];
+  futuras: boolean;
+  /** appointmentId → nota já dada (RF15: uma avaliação por reunião). */
+  avaliadas?: Map<string, number>;
+}) {
   if (itens.length === 0) {
     return (
       <Empty className="border">
@@ -77,6 +88,16 @@ function Lista({ itens, futuras }: { itens: Marcacao[]; futuras: boolean }) {
               action={cancelMyAppointmentAction}
             />
           ) : null}
+          {!futuras && m.estado === "concluida" ? (
+            avaliadas.has(m.id) ? (
+              <span className="text-sm text-muted-foreground">Avaliada: {avaliadas.get(m.id)}/5</span>
+            ) : (
+              <FeedbackDialog
+                appointmentId={m.id}
+                descricao={`${m.servico} com ${m.consultor}, ${formatDateTime(m.inicio)}`}
+              />
+            )
+          ) : null}
         </li>
       ))}
     </ul>
@@ -85,9 +106,10 @@ function Lista({ itens, futuras }: { itens: Marcacao[]; futuras: boolean }) {
 
 export default async function MarcacoesPage() {
   const ctx = await requireClient();
-  const [proximas, anteriores] = await Promise.all([
+  const [proximas, anteriores, avaliadas] = await Promise.all([
     listClientAppointments(db, ctx.clientId, "proximas"),
     listClientAppointments(db, ctx.clientId, "anteriores"),
+    ratedAppointmentIds(db, ctx.clientId),
   ]);
 
   return (
@@ -111,7 +133,7 @@ export default async function MarcacoesPage() {
           <Lista itens={proximas} futuras />
         </TabsContent>
         <TabsContent value="anteriores" className="mt-4">
-          <Lista itens={anteriores} futuras={false} />
+          <Lista itens={anteriores} futuras={false} avaliadas={avaliadas} />
         </TabsContent>
       </Tabs>
     </>

@@ -64,3 +64,11 @@ export function initials(name: string): string {
   const last = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? "") : "";
   return (first + last).toUpperCase();
 }
+
+const kwanzaInteiro = new Intl.NumberFormat(LOCALE, { style: "currency", currency: "AOA", maximumFractionDigits: 0 });
+
+/** Kwanza sem cêntimos, para indicadores de destaque (cabe em cartões estreitos). */
+export function formatKzInteiro(value: string | number): string {
+  const n = typeof value === "string" ? Number(value) : value;
+  return kwanzaInteiro.format(Number.isFinite(n) ? Math.round(n) : 0);
+}

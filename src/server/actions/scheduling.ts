@@ -28,6 +28,7 @@ import {
   rescheduleAppointment,
 } from "@/server/services/appointments";
 import { replaceWeeklyAvailability } from "@/server/services/availability";
+import { submitFeedback } from "@/server/services/feedback";
 import { BusinessError } from "@/server/services/errors";
 import { findNextAvailableDay, getFreeSlots, getWorkingWeekdays } from "@/server/services/slots";
 import { runAction } from "./run";
@@ -200,5 +201,27 @@ export async function saveAvailabilityAction(input: unknown) {
       revalidatePath("/consultor/disponibilidade");
     },
     "Disponibilidade guardada.",
+  );
+}
+
+// ───────────────────────── Feedback (RF15) ─────────────────────────
+
+const feedbackSchema = z.object({
+  appointmentId: z.uuid(),
+  nota: z.number().int().min(1, "Escolha uma nota de 1 a 5.").max(5),
+  comentario: z.string().trim().max(1000).optional(),
+});
+
+/** O cliente avalia uma reunião SUA concluída (o clientId vem da sessão). */
+export async function submitFeedbackAction(input: unknown) {
+  const ctx = await requireClient();
+  return runAction(
+    feedbackSchema,
+    input,
+    async (d) => {
+      await submitFeedback(db, ctx, d);
+      revalidatePath("/cliente/marcacoes");
+    },
+    "Obrigado pela sua avaliação!",
   );
 }

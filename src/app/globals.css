@@ -117,8 +117,9 @@
   --warning-foreground: oklch(0.42 0.09 70);
 
   /* Gráficos: primária, azul-escuro, verde, cinzento, âmbar claro */
-  --chart-1: oklch(0.733 0.15 73.8);
-  --chart-2: oklch(0.405 0.199 263.6);
+  /* chart-1/2 validados (faixa de luminosidade, daltonismo e contraste 3:1) com o script dataviz */
+  --chart-1: #c27c0e;
+  --chart-2: #2f5bd3;
   --chart-3: oklch(0.627 0.17 149.2);
   --chart-4: oklch(0.661 0.026 262.1);
   --chart-5: oklch(0.856 0.111 82.2);
@@ -169,8 +170,8 @@
   --warning: oklch(0.32 0.06 85);
   --warning-foreground: oklch(0.9 0.1 90);
 
-  --chart-1: oklch(0.733 0.15 73.8);
-  --chart-2: oklch(0.6 0.16 264); /* azul mais claro: o escuro desapareceria no fundo escuro */
+  --chart-1: #c07e10;
+  --chart-2: #5577e0;
   --chart-3: oklch(0.7 0.17 150);
   --chart-4: oklch(0.6 0.02 262);
   --chart-5: oklch(0.856 0.111 82.2);

@@ -1,0 +1,71 @@
+# Integração contínua: lint, typecheck, testes (com PostgreSQL real) e build em cada pull request.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: dabambi
+          POSTGRES_PASSWORD: dabambi
+          POSTGRES_DB: dabambi
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U dabambi"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      # Valores só para o CI (BD efémera do serviço acima; nenhum segredo real).
+      DATABASE_URL: postgres://dabambi:dabambi@localhost:5432/dabambi
+      DATABASE_URL_UNPOOLED: postgres://dabambi:dabambi@localhost:5432/dabambi
+      DATABASE_URL_TEST: postgres://dabambi:dabambi@localhost:5432/dabambi_test
+      BETTER_AUTH_SECRET: ci-segredo-apenas-para-testes-com-32-caracteres
+      BETTER_AUTH_URL: http://localhost:3000
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      CRON_SECRET: ci-cron-segredo-de-teste
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Instalar dependências
+        run: bun install --frozen-lockfile
+
+      - name: Criar a BD de testes
+        run: PGPASSWORD=dabambi psql -h localhost -U dabambi -d dabambi -c "CREATE DATABASE dabambi_test;"
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Testes (bun test)
+        run: bun run test
+
+      # O build gera páginas estáticas a partir da BD: migrations + seed antes.
+      - name: Migrations e seed
+        run: |
+          bun run db:migrate
+          bun run db:seed
+
+      - name: Build
+        run: bun run build

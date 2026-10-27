@@ -12,7 +12,7 @@
 import { randomUUID } from "node:crypto";
 import { TZDate } from "@date-fns/tz";
 import { hashPassword } from "better-auth/crypto";
-import { count, eq } from "drizzle-orm";
+import { count, eq, lt } from "drizzle-orm";
 import { TIMEZONE } from "@/lib/format";
 import { fromCents, proposalTotalCents } from "@/lib/money";
 import type { Role } from "@/lib/roles";
@@ -348,7 +348,14 @@ async function main() {
     clienteIds.push({ id: row.id, userId });
   }
 
-  // 5) Dados transaccionais — só na primeira execução
+  // 5) Histórico de ~6 meses para o painel e os relatórios (idempotente à parte)
+  await seedHistorico(
+    servicoIds,
+    consultorIds.map((c) => c.id),
+    clienteIds.map((c) => c.id),
+  );
+
+  // 6) Dados transaccionais — só na primeira execução
   const [{ total } = { total: 0 }] = await db.select({ total: count() }).from(appointments);
   if (total > 0) {
     console.log(`Já existem ${total} marcações: dados transaccionais mantidos.`);
@@ -605,6 +612,107 @@ async function main() {
   ]);
 
   console.log("Dados de demonstração criados.");
+}
+
+/**
+ * Histórico fictício dos últimos ~6 meses (marcações concluídas, algumas canceladas, propostas
+ * aceites/recusadas e avaliações). Só corre se ainda não houver marcações com mais de 30 dias.
+ */
+async function seedHistorico(
+  servicoIds: Record<SlugServico, { id: string; duracaoMin: number; preco: string; nome: string }>,
+  consultores: string[],
+  clientes: string[],
+) {
+  const [{ antigas } = { antigas: 0 }] = await db
+    .select({ antigas: count() })
+    .from(appointments)
+    .where(lt(appointments.inicio, luanda(-30, "00:00")));
+  if (antigas > 0) {
+    console.log("Histórico já existe: mantido.");
+    return;
+  }
+
+  const slugs = Object.keys(servicoIds) as SlugServico[];
+  const novas: (typeof appointments.$inferInsert)[] = [];
+  // Semanas 5 a 26 para trás; mais movimento nos meses recentes (tendência de crescimento).
+  for (let semana = 26; semana >= 5; semana--) {
+    const porSemana = semana > 18 ? 2 : semana > 10 ? 3 : 4;
+    for (let i = 0; i < porSemana; i++) {
+      const k = (semana + i) % consultores.length;
+      const slug = slugs[(semana * 3 + i) % slugs.length] as SlugServico;
+      const servico = servicoIds[slug];
+      // Dias úteis diferentes por índice e horas fixas por consultor: nunca há sobreposição.
+      const inicio = luanda(-semana * 7 + (i % 4), ["08:00", "10:00", "14:00"][k] as string);
+      novas.push({
+        consultantId: consultores[k] as string,
+        clientId: clientes[(semana * 2 + i) % clientes.length] as string,
+        serviceId: servico.id,
+        inicio,
+        fim: addMin(inicio, Math.min(servico.duracaoMin, 120)),
+        modalidade: i % 3 === 0 ? "videoconferencia" : "presencial",
+        estado: (semana + i) % 9 === 0 ? "cancelada" : "concluida",
+        resumoAtendimento: "Atendimento registado (histórico de demonstração).",
+      });
+    }
+  }
+  const criadas = await db.insert(appointments).values(novas).onConflictDoNothing().returning({
+    id: appointments.id,
+    estado: appointments.estado,
+    clientId: appointments.clientId,
+    consultantId: appointments.consultantId,
+    inicio: appointments.inicio,
+  });
+
+  const concluidas = criadas.filter((c) => c.estado === "concluida");
+  await db
+    .insert(feedback)
+    .values(
+      concluidas
+        .filter((_, i) => i % 2 === 0)
+        .map((c, i) => ({
+          appointmentId: c.id,
+          nota: [5, 4, 5, 3, 4, 5][i % 6] as number,
+          comentario: i % 3 === 0 ? "Atendimento claro e pontual." : null,
+        })),
+    )
+    .onConflictDoNothing();
+
+  // Uma proposta por cada 3.ª reunião concluída; a maioria aceite (receita mensal no painel).
+  let n = 0;
+  for (const c of concluidas.filter((_, i) => i % 3 === 0)) {
+    const slug = slugs[n % slugs.length] as SlugServico;
+    const linhas = [
+      {
+        serviceId: servicoIds[slug].id,
+        descricao: servicoIds[slug].nome,
+        quantidade: 1 + (n % 2),
+        precoUnitario: servicoIds[slug].preco,
+        desconto: n % 4 === 0 ? "10" : "0",
+      },
+    ];
+    const estado: EstadoProposta = n % 5 === 4 ? "recusada" : "aceite";
+    const respondida = addMin(c.inicio, 60 * 24 * 3);
+    await db.transaction(async (tx) => {
+      const numero = await nextProposalNumber(tx, c.inicio);
+      const [p] = await tx
+        .insert(proposals)
+        .values({
+          numero,
+          clientId: c.clientId,
+          consultantId: c.consultantId,
+          estado,
+          total: fromCents(proposalTotalCents(linhas)),
+          validade: new Intl.DateTimeFormat("en-CA", { timeZone: TIMEZONE }).format(addMin(c.inicio, 60 * 24 * 30)),
+          criadoEm: addMin(c.inicio, 60 * 24),
+          enviadaEm: addMin(c.inicio, 60 * 24),
+          respondidaEm: respondida,
+        })
+        .returning({ id: proposals.id });
+      if (p) await tx.insert(proposalItems).values(linhas.map((l) => ({ ...l, proposalId: p.id })));
+    });
+    n++;
+  }
+  console.log(`Histórico criado: ${criadas.length} marcações, ${n} propostas.`);
 }
 
 main()
