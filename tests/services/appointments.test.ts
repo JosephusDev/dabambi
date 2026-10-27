@@ -91,7 +91,7 @@ describe("marcações", () => {
 
   test("CT04: pedidos concorrentes para o mesmo horário — só um é gravado", async () => {
     const resultados = await Promise.allSettled(
-      Array.from({ length: 4 }, () => createAppointment(db, fx.clientCtx, pedido(fx, "10:00"), AGORA)),
+      Array.from({ length: 10 }, () => createAppointment(db, fx.clientCtx, pedido(fx, "10:00"), AGORA)),
     );
     const ok = resultados.filter((r) => r.status === "fulfilled");
     const falhas = resultados.filter((r): r is PromiseRejectedResult => r.status === "rejected");

@@ -46,3 +46,28 @@ export function isUniqueViolation(error: unknown, constraint?: string): boolean 
 }
 
 export const MENSAGEM_HORARIO_OCUPADO = "Este horário acabou de ser ocupado. Por favor, escolha outro.";
+
+export const PG_DEADLOCK_DETECTED = "40P01";
+
+export function isDeadlock(error: unknown): boolean {
+  return pgErrorCode(error) === PG_DEADLOCK_DETECTED;
+}
+
+/**
+ * Repete a operação quando o PostgreSQL a aborta por deadlock.
+ *
+ * Porquê: com a EXCLUSION CONSTRAINT, 3+ inserções concorrentes no mesmo horário podem
+ * esperar umas pelas outras; o PostgreSQL resolve abortando uma (40P01). A integridade nunca
+ * se perde, mas sem repetição o cliente veria um erro genérico em vez de "horário ocupado".
+ * Na repetição a operação esbarra na constraint e recebe a mensagem correcta.
+ */
+export async function withDeadlockRetry<T>(fn: () => Promise<T>, tentativas = 3): Promise<T> {
+  for (let i = 1; ; i++) {
+    try {
+      return await fn();
+    } catch (error) {
+      if (!isDeadlock(error) || i >= tentativas) throw error;
+      await new Promise((r) => setTimeout(r, 20 * i + Math.random() * 30));
+    }
+  }
+}

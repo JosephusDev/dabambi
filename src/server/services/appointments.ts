@@ -9,7 +9,7 @@ import { and, asc, desc, eq, gte, ilike, inArray, lt, or, sql, type SQL } from "
 import { formatDateTime } from "@/lib/format";
 import { toLuandaDay } from "@/lib/time";
 import type { DbOrTx } from "@/server/db/client";
-import { isOverlapViolation, MENSAGEM_HORARIO_OCUPADO } from "@/server/db/errors";
+import { isOverlapViolation, MENSAGEM_HORARIO_OCUPADO, withDeadlockRetry } from "@/server/db/errors";
 import { alias } from "drizzle-orm/pg-core";
 import { appointments, clients, consultants, services, user } from "@/server/db/schema";
 import type { EstadoMarcacao, Modalidade } from "@/server/db/schema/enums";
@@ -68,19 +68,22 @@ export async function createAppointment(
   if (!slot) throw new BusinessError("Este horário já não está disponível. Escolha outro.");
 
   try {
-    const [criada] = await database
-      .insert(appointments)
-      .values({
-        clientId: ctx.clientId,
-        consultantId: input.consultantId,
-        serviceId: input.serviceId,
-        inicio: slot.inicio,
-        fim: slot.fim,
-        modalidade: input.modalidade,
-        linkVideo: input.modalidade === "videoconferencia" ? novoLinkVideo() : null,
-        observacoes: input.observacoes?.trim() || null,
-      })
-      .returning();
+    // withDeadlockRetry: ver src/server/db/errors.ts (inserções concorrentes no mesmo horário).
+    const [criada] = await withDeadlockRetry(() =>
+      database
+        .insert(appointments)
+        .values({
+          clientId: ctx.clientId,
+          consultantId: input.consultantId,
+          serviceId: input.serviceId,
+          inicio: slot.inicio,
+          fim: slot.fim,
+          modalidade: input.modalidade,
+          linkVideo: input.modalidade === "videoconferencia" ? novoLinkVideo() : null,
+          observacoes: input.observacoes?.trim() || null,
+        })
+        .returning(),
+    );
     if (!criada) throw new Error("Falha ao gravar a marcação.");
 
     const [consultor] = await database
@@ -155,10 +158,12 @@ export async function rescheduleAppointment(
   if (!slot) throw new BusinessError("O novo horário não está disponível.");
 
   try {
-    await database
-      .update(appointments)
-      .set({ inicio: slot.inicio, fim: slot.fim, estado: "reagendada", lembreteEnviadoEm: null })
-      .where(eq(appointments.id, id));
+    await withDeadlockRetry(() =>
+      database
+        .update(appointments)
+        .set({ inicio: slot.inicio, fim: slot.fim, estado: "reagendada", lembreteEnviadoEm: null })
+        .where(eq(appointments.id, id)),
+    );
   } catch (error) {
     if (isOverlapViolation(error)) throw new BusinessError(MENSAGEM_HORARIO_OCUPADO);
     throw error;
