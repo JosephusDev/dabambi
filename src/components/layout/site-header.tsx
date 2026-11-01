@@ -1,18 +1,21 @@
 /**
  * Cabeçalho do site público: barra de contactos + navegação.
- * Server Component estático (não lê a sessão), para as páginas poderem ser pré-renderizadas.
+ * Server Component sem sessão, para as páginas poderem ser pré-renderizadas; os contactos vêm
+ * do conteúdo editável (em cache).
  */
 import { Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { site } from "@/lib/site";
+import { telHref } from "@/lib/validations/site-content";
+import { getConteudoSite } from "@/server/site";
 import { Logo } from "./logo";
 import { MobileNav } from "./mobile-nav";
 import { PUBLIC_NAV } from "./public-nav";
 import { ThemeToggle } from "./theme-toggle";
 
-export function SiteHeader() {
-  const c = site.contactos;
+export async function SiteHeader() {
+  const { contactos: c } = await getConteudoSite();
+  const telefone = c.telefones[0];
   return (
     <header className="sticky top-0 z-40">
       <a
@@ -27,12 +30,14 @@ export function SiteHeader() {
         <div className="mx-auto flex h-9 max-w-7xl items-center gap-6 px-4 text-xs">
           <span className="inline-flex items-center gap-1.5">
             <MapPin className="size-3.5 text-primary" aria-hidden />
-            {c.morada} · {c.referencia}
+            {c.referencia ? `${c.morada} · ${c.referencia}` : c.morada}
           </span>
-          <a href={c.telefones[0].href} className="ml-auto inline-flex items-center gap-1.5 hover:underline">
-            <Phone className="size-3.5 text-primary" aria-hidden />
-            {c.telefones[0].label}
-          </a>
+          {telefone ? (
+            <a href={telHref(telefone)} className="ml-auto inline-flex items-center gap-1.5 hover:underline">
+              <Phone className="size-3.5 text-primary" aria-hidden />
+              {telefone}
+            </a>
+          ) : null}
           <a href={`mailto:${c.email}`} className="inline-flex items-center gap-1.5 hover:underline">
             <Mail className="size-3.5 text-primary" aria-hidden />
             {c.email}
@@ -62,7 +67,7 @@ export function SiteHeader() {
             <Button asChild className="hidden rounded-full px-5 sm:inline-flex">
               <Link href="/cliente/marcar">Marcar reunião</Link>
             </Button>
-            <MobileNav />
+            <MobileNav telefone={telefone} whatsapp={c.whatsapp} />
           </div>
         </div>
       </div>

@@ -47,6 +47,25 @@ export async function listTeam(database: DbOrTx) {
     .orderBy(asc(user.name));
 }
 
+/**
+ * Equipa da página pública: consultores com conta activa e marcados para aparecer no site,
+ * pela ordem definida em Gestão do site → Equipa.
+ */
+export async function listPublicTeam(database: DbOrTx) {
+  return database
+    .select({
+      id: consultants.id,
+      nome: user.name,
+      especialidade: consultants.especialidade,
+      bio: consultants.bio,
+      fotoId: consultants.fotoKey,
+    })
+    .from(consultants)
+    .innerJoin(user, eq(user.id, consultants.userId))
+    .where(and(eq(user.banned, false), eq(consultants.mostrarNoSite, true)))
+    .orderBy(asc(consultants.ordem), asc(user.name));
+}
+
 // ───────────────────────── Agendamento ─────────────────────────
 
 /** Consultores que podem receber marcações: conta activa e com disponibilidade definida. */

@@ -2,15 +2,18 @@ import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/public/contact-form";
 import { PageHeader } from "@/components/public/page-header";
-import { site } from "@/lib/site";
+import { telHref, whatsappHref } from "@/lib/validations/site-content";
+import { getConteudoSite } from "@/server/site";
 
 export const metadata: Metadata = {
   title: "Contactos",
   description: "Fale com a Dabambi Consultoria no Uíge: telefone, WhatsApp, e-mail ou formulário de contacto.",
 };
 
-export default function ContactosPage() {
-  const c = site.contactos;
+export const revalidate = 3600;
+
+export default async function ContactosPage() {
+  const { contactos: c } = await getConteudoSite();
   return (
     <>
       <PageHeader
@@ -21,7 +24,7 @@ export default function ContactosPage() {
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-14 lg:grid-cols-[1fr_1.4fr]">
         <address className="space-y-4 not-italic">
           <a
-            href={c.whatsappHref}
+            href={whatsappHref(c.whatsapp)}
             target="_blank"
             rel="noopener"
             className="flex items-center gap-4 rounded-2xl bg-brand-blue-surface p-5 text-white transition hover:opacity-95"
@@ -40,23 +43,25 @@ export default function ContactosPage() {
               <MapPin className="mt-0.5 size-5 shrink-0 text-brand-blue" aria-hidden />
               <span>
                 <strong className="block">{c.morada}</strong>
-                <span className="text-muted-foreground">{c.referencia}</span>
-                <a
-                  href={c.mapaHref}
-                  target="_blank"
-                  rel="noopener"
-                  className="mt-1 block font-medium text-brand-blue hover:underline"
-                >
-                  Abrir no mapa<span className="sr-only"> (abre numa nova janela)</span>
-                </a>
+                {c.referencia ? <span className="text-muted-foreground">{c.referencia}</span> : null}
+                {c.mapaUrl ? (
+                  <a
+                    href={c.mapaUrl}
+                    target="_blank"
+                    rel="noopener"
+                    className="mt-1 block font-medium text-brand-blue hover:underline"
+                  >
+                    Abrir no mapa<span className="sr-only"> (abre numa nova janela)</span>
+                  </a>
+                ) : null}
               </span>
             </p>
             <p className="flex gap-3">
               <Phone className="mt-0.5 size-5 shrink-0 text-brand-blue" aria-hidden />
               <span className="flex flex-col">
                 {c.telefones.map((t) => (
-                  <a key={t.href} href={t.href} className="font-medium hover:underline">
-                    {t.label}
+                  <a key={t} href={telHref(t)} className="font-medium hover:underline">
+                    {t}
                   </a>
                 ))}
               </span>

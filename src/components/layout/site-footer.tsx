@@ -4,12 +4,14 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { site } from "@/lib/site";
+import { telHref } from "@/lib/validations/site-content";
+import { getConteudoSite } from "@/server/site";
 import { Logo } from "./logo";
 import { PUBLIC_NAV } from "./public-nav";
 
-export function SiteFooter() {
+export async function SiteFooter() {
   const ano = new Date().getFullYear();
-  const c = site.contactos;
+  const { contactos: c } = await getConteudoSite();
 
   return (
     <footer className="mt-auto bg-navy text-navy-foreground">
@@ -20,7 +22,7 @@ export function SiteFooter() {
             Consultoria empresarial no Uíge: da contabilidade à legalização da sua empresa, com software de gestão
             licenciado pela AGT.
           </p>
-          <p className="mt-3 text-xs opacity-75">NIF {site.nif}</p>
+          {c.nif ? <p className="mt-3 text-xs opacity-75">NIF {c.nif}</p> : null}
         </div>
 
         <nav aria-label="Rodapé">
@@ -68,14 +70,18 @@ export function SiteFooter() {
             <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden />
             <span>
               {c.morada}
-              <br />
-              {c.referencia}
+              {c.referencia ? (
+                <>
+                  <br />
+                  {c.referencia}
+                </>
+              ) : null}
             </span>
           </p>
           {c.telefones.map((t) => (
-            <p key={t.href}>
-              <a href={t.href} className="flex items-center gap-2 opacity-85 hover:underline hover:opacity-100">
-                <Phone className="size-4" aria-hidden /> {t.label}
+            <p key={t}>
+              <a href={telHref(t)} className="flex items-center gap-2 opacity-85 hover:underline hover:opacity-100">
+                <Phone className="size-4" aria-hidden /> {t}
               </a>
             </p>
           ))}

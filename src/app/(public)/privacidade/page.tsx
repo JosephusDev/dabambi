@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/public/page-header";
 import { site } from "@/lib/site";
+import { getConteudoSite } from "@/server/site";
 
 export const metadata: Metadata = {
   title: "Política de Privacidade",
   description: "Como a Dabambi Consultoria trata os seus dados pessoais, nos termos da Lei n.º 22/11 de Angola.",
 };
 
-export default function PrivacidadePage() {
+export const revalidate = 3600;
+
+export default async function PrivacidadePage() {
+  const { contactos } = await getConteudoSite();
   return (
     <>
       <PageHeader
@@ -19,9 +23,9 @@ export default function PrivacidadePage() {
         <section>
           <h2>1. Responsável pelo tratamento</h2>
           <p>
-            {site.name}, com sede em {site.contactos.morada}. Contacto para questões de privacidade:{" "}
-            <a className="text-brand-blue underline underline-offset-4" href={`mailto:${site.contactos.email}`}>
-              {site.contactos.email}
+            {site.name}, com sede em {contactos.morada}. Contacto para questões de privacidade:{" "}
+            <a className="text-brand-blue underline underline-offset-4" href={`mailto:${contactos.email}`}>
+              {contactos.email}
             </a>
             .
           </p>
@@ -75,7 +79,7 @@ export default function PrivacidadePage() {
           <h2>7. Os seus direitos</h2>
           <p>
             Pode, a qualquer momento, pedir acesso, rectificação ou eliminação dos seus dados, opor-se ao tratamento ou
-            retirar o consentimento, através de {site.contactos.email}. Pode também apresentar reclamação à APD.
+            retirar o consentimento, através de {contactos.email}. Pode também apresentar reclamação à APD.
           </p>
         </section>
         <section>

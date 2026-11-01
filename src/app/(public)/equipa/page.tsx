@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { PageHeader } from "@/components/public/page-header";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { initials } from "@/lib/format";
+import { mediaUrl } from "@/lib/validations/site-content";
 import { db } from "@/server/db/client";
-import { listTeam } from "@/server/services/catalog";
+import { listPublicTeam } from "@/server/services/catalog";
 
 export const revalidate = 3600;
 
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 export default async function EquipaPage() {
-  const equipa = await listTeam(db);
+  const equipa = await listPublicTeam(db);
 
   return (
     <>
@@ -32,11 +33,19 @@ export default async function EquipaPage() {
               <li key={c.id}>
                 <Card className="h-full">
                   <CardHeader className="flex flex-row items-center gap-4">
-                    <Avatar className="size-14">
-                      <AvatarFallback className="bg-navy text-lg text-navy-foreground">
-                        {initials(c.nome)}
-                      </AvatarFallback>
-                    </Avatar>
+                    <span className="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-navy text-xl font-semibold text-navy-foreground">
+                      {c.fotoId ? (
+                        <Image
+                          src={mediaUrl(c.fotoId)}
+                          alt={`Fotografia de ${c.nome}`}
+                          fill
+                          sizes="80px"
+                          className="object-cover"
+                        />
+                      ) : (
+                        <span aria-hidden>{initials(c.nome)}</span>
+                      )}
+                    </span>
                     <div>
                       <CardTitle>
                         <h2 className="text-lg">{c.nome}</h2>
@@ -46,7 +55,7 @@ export default async function EquipaPage() {
                   </CardHeader>
                   {c.bio ? (
                     <CardContent>
-                      <p className="text-sm text-muted-foreground">{c.bio}</p>
+                      <p className="text-sm whitespace-pre-line text-muted-foreground">{c.bio}</p>
                     </CardContent>
                   ) : null}
                 </Card>

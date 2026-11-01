@@ -1,11 +1,13 @@
 /**
- * Página inicial (landing page). Gerada estaticamente e regenerada de hora a hora (ISR).
+ * Página inicial (landing page). Gerada estaticamente e regenerada de hora a hora (ISR) ou
+ * logo que o administrador altera o conteúdo em /admin/site.
  * As imagens passam pelo next/image: são servidas em WebP/AVIF e no tamanho certo para
  * cada ecrã, o que mantém a página leve em redes móveis lentas.
  */
 import {
   ArrowRight,
   BadgeCheck,
+  Briefcase,
   Building2,
   CalendarCheck,
   CalendarClock,
@@ -19,57 +21,24 @@ import {
   MonitorCog,
   Phone,
   Scale,
+  Users,
   Video,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { fundoUrl, SiteImage } from "@/components/public/site-image";
 import { Button } from "@/components/ui/button";
 import { formatKz } from "@/lib/format";
-import { site } from "@/lib/site";
+import { telHref, whatsappHref } from "@/lib/validations/site-content";
 import { db } from "@/server/db/client";
 import { listActiveServices } from "@/server/services/catalog";
+import { getConteudoSite } from "@/server/site";
 
 export const revalidate = 3600;
 
-/** Áreas de actuação, tal como constam no folheto oficial da empresa. */
-const AREAS = [
-  {
-    icon: Landmark,
-    titulo: "Contabilidade e impostos",
-    itens: [
-      "Contabilidade e finanças",
-      "Organização contabilística",
-      "Fecho de contas",
-      "Apuramento de imposto: Selo, IVA, IPU, IRT e IAC",
-    ],
-  },
-  {
-    icon: Building2,
-    titulo: "Empresas e investimento",
-    itens: [
-      "Criação e legalização de empresas",
-      "Planos de negócio",
-      "Projectos de investimento económico",
-      "Intermediação de aluguer",
-    ],
-  },
-  {
-    icon: Scale,
-    titulo: "Jurídico e pessoas",
-    itens: ["Serviços jurídicos", "Recursos humanos", "Monografias"],
-  },
-  {
-    icon: GraduationCap,
-    titulo: "Formação avançada",
-    itens: ["Cursos profissionais 100% práticos", "Estágio profissional", "Dabambi Academia"],
-  },
-] as const;
-
-const CONFIANCA = [
-  { icon: BadgeCheck, texto: "Software licenciado pela AGT" },
-  { icon: Video, texto: "Presencial ou por vídeo" },
-  { icon: Building2, texto: `NIF ${site.nif}` },
-] as const;
+/** Ícones das áreas de actuação e dos selos de confiança (pela ordem em que aparecem). */
+const ICONES_AREAS = [Landmark, Building2, Scale, GraduationCap, Briefcase, Users] as const;
+const ICONES_CONFIANCA = [BadgeCheck, Video, Building2, Check] as const;
 
 const PASSOS = [
   { icon: CalendarCheck, titulo: "Marque online", texto: "Escolha o serviço, o consultor e um horário livre." },
@@ -79,53 +48,94 @@ const PASSOS = [
 ] as const;
 
 export default async function HomePage() {
-  const servicos = await listActiveServices(db);
-  const c = site.contactos;
+  const [servicos, conteudo] = await Promise.all([listActiveServices(db), getConteudoSite()]);
+  const { contactos: c, inicio, academia, software, dimensoes } = conteudo;
+  const fundo = fundoUrl(inicio.fundoBanner, dimensoes);
+  // O título termina com ponto final, a não ser que o administrador já tenha posto pontuação.
+  const ultimaParte = inicio.tituloSublinhado || inicio.tituloDepois || inicio.tituloDestaque || inicio.tituloAntes;
+  const pontoFinal = /[.!?…]$/.test(ultimaParte.trim()) ? "" : ".";
+  const academiaWhatsapp = academia.whatsapp || c.whatsapp;
 
   return (
     <>
       {/* ───────────── HERO ───────────── */}
-      <section className="relative overflow-hidden">
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-dots [mask-image:linear-gradient(to_bottom,black,transparent)]"
-        />
-        <div
-          aria-hidden
-          className="absolute -top-40 -right-40 size-[36rem] rounded-full bg-primary/20 blur-3xl dark:bg-primary/10"
-        />
-        <div aria-hidden className="absolute -bottom-48 -left-32 size-[30rem] rounded-full bg-brand-blue/15 blur-3xl" />
+      <section className={fundo ? "relative overflow-hidden bg-navy text-white" : "relative overflow-hidden"}>
+        {fundo ? (
+          <>
+            {/* Papel de fundo escolhido pelo administrador, com camada escura para o texto ser legível. */}
+            <Image src={fundo} alt="" fill preload sizes="100vw" className="object-cover" />
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-navy/95 via-navy/85 to-navy/60" />
+          </>
+        ) : (
+          <>
+            <div
+              aria-hidden
+              className="absolute inset-0 bg-dots [mask-image:linear-gradient(to_bottom,black,transparent)]"
+            />
+            <div
+              aria-hidden
+              className="absolute -top-40 -right-40 size-[36rem] rounded-full bg-primary/20 blur-3xl dark:bg-primary/10"
+            />
+            <div
+              aria-hidden
+              className="absolute -bottom-48 -left-32 size-[30rem] rounded-full bg-brand-blue/15 blur-3xl"
+            />
+          </>
+        )}
 
         <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pt-12 pb-16 md:pt-20 lg:grid-cols-[1.05fr_1fr] lg:pb-24">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border bg-background/70 px-3 py-1 text-xs font-medium backdrop-blur sm:text-sm">
+            <p
+              className={
+                fundo
+                  ? "inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-medium backdrop-blur sm:text-sm"
+                  : "inline-flex items-center gap-2 rounded-full border bg-background/70 px-3 py-1 text-xs font-medium backdrop-blur sm:text-sm"
+              }
+            >
               <span className="size-2 rounded-full bg-primary" aria-hidden />
-              Consultoria empresarial no centro do Uíge
+              {inicio.etiqueta}
             </p>
             <h1 className="mt-6 text-4xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-5xl lg:text-6xl">
-              A sua empresa <span className="text-brand-blue">organizada</span>, legal e pronta para{" "}
-              <span className="relative whitespace-nowrap">
-                crescer
-                <svg
-                  aria-hidden
-                  viewBox="0 0 200 12"
-                  className="absolute -bottom-2 left-0 h-3 w-full text-primary"
-                  preserveAspectRatio="none"
-                >
-                  <path
-                    d="M2 9c40-6 120-8 196-2"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="5"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </span>
-              .
+              {inicio.tituloAntes}
+              {inicio.tituloDestaque ? (
+                <>
+                  {" "}
+                  <span className={fundo ? "text-primary" : "text-brand-blue"}>{inicio.tituloDestaque}</span>
+                </>
+              ) : null}
+              {inicio.tituloDepois}
+              {inicio.tituloSublinhado ? (
+                <>
+                  {" "}
+                  <span className="relative whitespace-nowrap">
+                    {inicio.tituloSublinhado}
+                    <svg
+                      aria-hidden
+                      viewBox="0 0 200 12"
+                      className="absolute -bottom-2 left-0 h-3 w-full text-primary"
+                      preserveAspectRatio="none"
+                    >
+                      <path
+                        d="M2 9c40-6 120-8 196-2"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="5"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </span>
+                </>
+              ) : null}
+              {pontoFinal}
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
-              Tratamos da contabilidade, dos impostos e da legalização, elaboramos o seu plano de negócio e formamos a
-              sua equipa. Agora pode marcar reuniões e acompanhar os pedidos online.
+            <p
+              className={
+                fundo
+                  ? "mt-6 max-w-xl text-lg leading-relaxed whitespace-pre-line text-white/85"
+                  : "mt-6 max-w-xl text-lg leading-relaxed whitespace-pre-line text-muted-foreground"
+              }
+            >
+              {inicio.subtitulo}
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Button size="lg" asChild className="h-12 rounded-full px-7 text-base">
@@ -133,37 +143,61 @@ export default async function HomePage() {
                   Marcar reunião <ArrowRight aria-hidden />
                 </Link>
               </Button>
-              <Button size="lg" variant="outline" asChild className="h-12 rounded-full px-7 text-base">
-                <a href={c.whatsappHref} target="_blank" rel="noopener">
+              <Button
+                size="lg"
+                variant="outline"
+                asChild
+                className={
+                  fundo
+                    ? "h-12 rounded-full border-white/40 bg-white/10 px-7 text-base text-white hover:bg-white/20 hover:text-white dark:bg-white/10"
+                    : "h-12 rounded-full px-7 text-base"
+                }
+              >
+                <a href={whatsappHref(c.whatsapp)} target="_blank" rel="noopener">
                   <MessageCircle aria-hidden /> Falar no WhatsApp
                   <span className="sr-only">(abre numa nova janela)</span>
                 </a>
               </Button>
             </div>
             <ul className="mt-10 grid gap-3 text-sm sm:grid-cols-3">
-              {CONFIANCA.map(({ icon: Icon, texto }) => (
-                <li key={texto} className="flex items-center gap-2 text-foreground/80">
-                  <Icon className="size-4 shrink-0 text-brand-blue" aria-hidden />
-                  {texto}
-                </li>
-              ))}
+              {inicio.confianca.map((texto, i) => {
+                const Icon = ICONES_CONFIANCA[i % ICONES_CONFIANCA.length]!;
+                return (
+                  <li
+                    key={texto}
+                    className={
+                      fundo ? "flex items-center gap-2 text-white/85" : "flex items-center gap-2 text-foreground/80"
+                    }
+                  >
+                    <Icon
+                      className={fundo ? "size-4 shrink-0 text-primary" : "size-4 shrink-0 text-brand-blue"}
+                      aria-hidden
+                    />
+                    {texto}
+                  </li>
+                );
+              })}
             </ul>
           </div>
 
           {/* Folheto oficial + cartões flutuantes que mostram o produto (marcação e impostos). */}
           <div className="relative mx-auto w-full max-w-xl lg:max-w-none">
             <div className="relative rotate-1 overflow-hidden rounded-3xl border-8 border-background shadow-2xl ring-1 ring-black/5 dark:ring-white/10">
-              <Image
-                src="/images/folheto-servicos.jpg"
-                alt="Folheto da Dabambi Consultoria com a lista de serviços: contabilidade e finanças, plano de negócio, fecho de contas, legalização de empresas, impostos, serviços jurídicos, recursos humanos, formação e venda de software de gestão."
-                width={1080}
-                height={720}
+              <SiteImage
+                imagemId={inicio.imagemBanner}
+                dimensoes={dimensoes}
+                origem={{ src: "/images/folheto-servicos.jpg", width: 1080, height: 720 }}
+                alt={
+                  inicio.imagemBanner
+                    ? "Imagem de destaque da Dabambi Consultoria."
+                    : "Folheto da Dabambi Consultoria com a lista de serviços: contabilidade e finanças, plano de negócio, fecho de contas, legalização de empresas, impostos, serviços jurídicos, recursos humanos, formação e venda de software de gestão."
+                }
                 sizes="(min-width: 1024px) 600px, 100vw"
                 preload
                 className="h-auto w-full"
               />
             </div>
-            <div className="absolute -bottom-6 -left-2 w-60 rounded-2xl border bg-background p-4 shadow-xl sm:-left-8">
+            <div className="absolute -bottom-6 -left-2 w-60 rounded-2xl border bg-background p-4 text-foreground shadow-xl sm:-left-8">
               <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
                 <CalendarCheck className="size-4 text-success-foreground" aria-hidden /> Reunião confirmada
               </p>
@@ -179,70 +213,75 @@ export default async function HomePage() {
       </section>
 
       {/* ───────────── SOFTWARE AGT ───────────── */}
-      <section aria-labelledby="software" className="border-y bg-muted/40">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 lg:flex-row lg:items-center lg:gap-10">
-          <h2 id="software" className="flex shrink-0 items-center gap-2 text-sm font-semibold">
-            <MonitorCog className="size-5 text-brand-blue" aria-hidden />
-            Software de gestão licenciado pela AGT
-          </h2>
-          <ul className="flex flex-wrap gap-2">
-            {site.software.marcas.map((m) => (
-              <li key={m} className="rounded-full bg-brand-blue-surface px-3 py-1 text-sm font-semibold text-white">
-                {m}
-              </li>
-            ))}
-            {site.software.solucoes.map((s) => (
-              <li key={s} className="rounded-full border bg-background px-3 py-1 text-sm text-foreground/80">
-                {s}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      {software.visivel ? (
+        <section aria-labelledby="software" className="border-y bg-muted/40">
+          <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 lg:flex-row lg:items-center lg:gap-10">
+            <h2 id="software" className="flex shrink-0 items-center gap-2 text-sm font-semibold">
+              <MonitorCog className="size-5 text-brand-blue" aria-hidden />
+              {software.titulo}
+            </h2>
+            <ul className="flex flex-wrap gap-2">
+              {software.marcas.map((m) => (
+                <li key={m} className="rounded-full bg-brand-blue-surface px-3 py-1 text-sm font-semibold text-white">
+                  {m}
+                </li>
+              ))}
+              {software.solucoes.map((s) => (
+                <li key={s} className="rounded-full border bg-background px-3 py-1 text-sm text-foreground/80">
+                  {s}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
 
       {/* ───────────── ÁREAS ───────────── */}
       <section aria-labelledby="areas" className="mx-auto max-w-7xl px-4 py-20">
         <div className="max-w-2xl">
           <p className="text-sm font-semibold tracking-wide text-brand-blue uppercase">O que fazemos</p>
           <h2 id="areas" className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-            Tudo o que a sua empresa precisa, num só parceiro.
+            {inicio.areasTitulo}
           </h2>
         </div>
         <ul className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-          {AREAS.map(({ icon: Icon, titulo, itens }, i) => (
-            <li
-              key={titulo}
-              className={
-                i === 0
-                  ? "rounded-3xl bg-brand-blue-surface p-6 text-white"
-                  : "rounded-3xl border bg-card p-6 transition-shadow hover:shadow-lg"
-              }
-            >
-              <span
+          {inicio.areas.map(({ titulo, itens }, i) => {
+            const Icon = ICONES_AREAS[i % ICONES_AREAS.length]!;
+            return (
+              <li
+                key={titulo}
                 className={
                   i === 0
-                    ? "inline-flex size-11 items-center justify-center rounded-2xl bg-white/15"
-                    : "inline-flex size-11 items-center justify-center rounded-2xl bg-brand-blue-soft text-brand-blue"
+                    ? "rounded-3xl bg-brand-blue-surface p-6 text-white"
+                    : "rounded-3xl border bg-card p-6 transition-shadow hover:shadow-lg"
                 }
               >
-                <Icon className="size-5" aria-hidden />
-              </span>
-              <h3 className="mt-5 text-lg font-semibold">{titulo}</h3>
-              <ul className="mt-3 space-y-2 text-sm">
-                {itens.map((item) => (
-                  <li key={item} className="flex gap-2">
-                    <Check
-                      className={
-                        i === 0 ? "mt-0.5 size-4 shrink-0 text-primary" : "mt-0.5 size-4 shrink-0 text-brand-blue"
-                      }
-                      aria-hidden
-                    />
-                    <span className={i === 0 ? "text-white/90" : "text-muted-foreground"}>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
+                <span
+                  className={
+                    i === 0
+                      ? "inline-flex size-11 items-center justify-center rounded-2xl bg-white/15"
+                      : "inline-flex size-11 items-center justify-center rounded-2xl bg-brand-blue-soft text-brand-blue"
+                  }
+                >
+                  <Icon className="size-5" aria-hidden />
+                </span>
+                <h3 className="mt-5 text-lg font-semibold">{titulo}</h3>
+                <ul className="mt-3 space-y-2 text-sm">
+                  {itens.map((item) => (
+                    <li key={item} className="flex gap-2">
+                      <Check
+                        className={
+                          i === 0 ? "mt-0.5 size-4 shrink-0 text-primary" : "mt-0.5 size-4 shrink-0 text-brand-blue"
+                        }
+                        aria-hidden
+                      />
+                      <span className={i === 0 ? "text-white/90" : "text-muted-foreground"}>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            );
+          })}
         </ul>
       </section>
 
@@ -253,7 +292,7 @@ export default async function HomePage() {
             <div className="max-w-xl">
               <p className="text-sm font-semibold tracking-wide text-brand-blue uppercase">Como funciona</p>
               <h2 id="como" className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-                Sem filas nem telefonemas.
+                {inicio.passosTitulo}
               </h2>
             </div>
             <Button asChild variant="outline" className="rounded-full">
@@ -329,76 +368,80 @@ export default async function HomePage() {
       ) : null}
 
       {/* ───────────── ACADEMIA ───────────── */}
-      <section aria-labelledby="academia" className="relative overflow-hidden bg-navy text-navy-foreground">
-        <div aria-hidden className="absolute -top-24 right-1/3 size-96 rounded-full bg-brand-blue/50 blur-3xl" />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 lg:grid-cols-2">
-          <div>
-            <p className="text-sm font-semibold tracking-wide text-primary uppercase">{site.academia.nome}</p>
-            <h2 id="academia" className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-              Cursos profissionais avançados, 100% práticos.
-            </h2>
-            <p className="mt-4 max-w-lg text-lg opacity-85">
-              Formação para quem quer trabalhar em contabilidade e gestão, com os programas que as empresas usam.
-            </p>
+      {academia.visivel ? (
+        <section aria-labelledby="academia" className="relative overflow-hidden bg-navy text-navy-foreground">
+          <div aria-hidden className="absolute -top-24 right-1/3 size-96 rounded-full bg-brand-blue/50 blur-3xl" />
+          <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 lg:grid-cols-2">
+            <div>
+              <p className="text-sm font-semibold tracking-wide text-primary uppercase">{academia.nome}</p>
+              <h2 id="academia" className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+                {academia.titulo}
+              </h2>
+              <p className="mt-4 max-w-lg text-lg whitespace-pre-line opacity-85">{academia.descricao}</p>
 
-            <div className="mt-8 rounded-3xl bg-white/10 p-6 ring-1 ring-white/15 backdrop-blur">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <p className="inline-flex rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">
-                    Inscrições abertas
-                  </p>
-                  <h3 className="mt-3 text-xl font-semibold">Contabilidade Sénior</h3>
-                  <p className="opacity-80">Primavera e Excel</p>
+              <div className="mt-8 rounded-3xl bg-white/10 p-6 ring-1 ring-white/15 backdrop-blur">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div>
+                    {academia.etiquetaCurso ? (
+                      <p className="mb-3 inline-flex rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">
+                        {academia.etiquetaCurso}
+                      </p>
+                    ) : null}
+                    <h3 className="text-xl font-semibold">{academia.curso}</h3>
+                    {academia.cursoSubtitulo ? <p className="opacity-80">{academia.cursoSubtitulo}</p> : null}
+                  </div>
+                  <div className="sm:text-right">
+                    <p className="text-3xl font-extrabold text-primary">{formatKz(academia.preco)}</p>
+                    {academia.duracao ? <p className="text-sm opacity-80">{academia.duracao}</p> : null}
+                  </div>
                 </div>
-                <div className="sm:text-right">
-                  <p className="text-3xl font-extrabold text-primary">{formatKz(50000)}</p>
-                  <p className="text-sm opacity-80">30 dias</p>
+                <ul className="mt-5 grid gap-2 text-sm sm:grid-cols-3">
+                  {academia.beneficios.map((v) => (
+                    <li key={v} className="flex items-center gap-2">
+                      <Check className="size-4 text-primary" aria-hidden /> {v}
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                  <Button asChild className="rounded-full">
+                    <a href={whatsappHref(academiaWhatsapp)} target="_blank" rel="noopener">
+                      <MessageCircle aria-hidden /> Inscrever-me pelo WhatsApp
+                      <span className="sr-only">(abre numa nova janela)</span>
+                    </a>
+                  </Button>
+                  {academia.telefones[0] ? (
+                    <a
+                      href={telHref(academia.telefones[0])}
+                      className="inline-flex items-center justify-center gap-2 text-sm hover:underline"
+                    >
+                      <Phone className="size-4" aria-hidden /> {academia.telefones.join(" · ")}
+                    </a>
+                  ) : null}
                 </div>
-              </div>
-              <ul className="mt-5 grid gap-2 text-sm sm:grid-cols-3">
-                {["100% prático", "Internet grátis", "Estágio profissional"].map((v) => (
-                  <li key={v} className="flex items-center gap-2">
-                    <Check className="size-4 text-primary" aria-hidden /> {v}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                <Button asChild className="rounded-full">
-                  <a href={site.academia.whatsappHref} target="_blank" rel="noopener">
-                    <MessageCircle aria-hidden /> Inscrever-me pelo WhatsApp
-                    <span className="sr-only">(abre numa nova janela)</span>
-                  </a>
-                </Button>
-                <a
-                  href={site.academia.telefones[0].href}
-                  className="inline-flex items-center justify-center gap-2 text-sm hover:underline"
-                >
-                  <Phone className="size-4" aria-hidden /> {site.academia.telefones.map((t) => t.label).join(" · ")}
-                </a>
               </div>
             </div>
-          </div>
 
-          <div className="relative mx-auto grid w-full max-w-lg grid-cols-2 gap-4">
-            <Image
-              src="/images/curso-contabilidade-senior.jpg"
-              alt="Cartaz do curso de Contabilidade Sénior (Primavera e Excel): 50 000 Kz, 30 dias, 100% prático, internet grátis e estágio profissional."
-              width={960}
-              height={960}
-              sizes="(min-width: 1024px) 260px, 50vw"
-              className="h-auto w-full -rotate-2 rounded-2xl shadow-2xl ring-4 ring-white/10"
-            />
-            <Image
-              src="/images/academia-cursos.jpg"
-              alt="Cartaz da Dabambi Academia: cursos profissionais avançados."
-              width={960}
-              height={960}
-              sizes="(min-width: 1024px) 260px, 50vw"
-              className="mt-10 h-auto w-full rotate-2 rounded-2xl shadow-2xl ring-4 ring-white/10"
-            />
+            <div className="relative mx-auto grid w-full max-w-lg grid-cols-2 gap-4">
+              <SiteImage
+                imagemId={academia.imagens[0]}
+                dimensoes={dimensoes}
+                origem={{ src: "/images/curso-contabilidade-senior.jpg", width: 960, height: 960 }}
+                alt={`Cartaz do curso ${academia.curso}.`}
+                sizes="(min-width: 1024px) 260px, 50vw"
+                className="h-auto w-full -rotate-2 rounded-2xl shadow-2xl ring-4 ring-white/10"
+              />
+              <SiteImage
+                imagemId={academia.imagens[1]}
+                dimensoes={dimensoes}
+                origem={{ src: "/images/academia-cursos.jpg", width: 960, height: 960 }}
+                alt={`Cartaz da ${academia.nome}.`}
+                sizes="(min-width: 1024px) 260px, 50vw"
+                className="mt-10 h-auto w-full rotate-2 rounded-2xl shadow-2xl ring-4 ring-white/10"
+              />
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : null}
 
       {/* ───────────── VISITE-NOS / CTA ───────────── */}
       <section aria-labelledby="visite" className="mx-auto max-w-7xl px-4 py-20">
@@ -424,23 +467,25 @@ export default async function HomePage() {
               <MapPin className="mt-0.5 size-5 shrink-0 text-brand-blue" aria-hidden />
               <span>
                 <strong className="block">{c.morada}</strong>
-                <span className="text-muted-foreground">{c.referencia}</span>
-                <a
-                  href={c.mapaHref}
-                  target="_blank"
-                  rel="noopener"
-                  className="mt-1 block text-sm font-medium text-brand-blue hover:underline"
-                >
-                  Abrir no mapa<span className="sr-only"> (abre numa nova janela)</span>
-                </a>
+                {c.referencia ? <span className="text-muted-foreground">{c.referencia}</span> : null}
+                {c.mapaUrl ? (
+                  <a
+                    href={c.mapaUrl}
+                    target="_blank"
+                    rel="noopener"
+                    className="mt-1 block text-sm font-medium text-brand-blue hover:underline"
+                  >
+                    Abrir no mapa<span className="sr-only"> (abre numa nova janela)</span>
+                  </a>
+                ) : null}
               </span>
             </p>
             <p className="flex gap-3">
               <Phone className="mt-0.5 size-5 shrink-0 text-brand-blue" aria-hidden />
               <span className="flex flex-col">
                 {c.telefones.map((t) => (
-                  <a key={t.href} href={t.href} className="font-medium hover:underline">
-                    {t.label}
+                  <a key={t} href={telHref(t)} className="font-medium hover:underline">
+                    {t}
                   </a>
                 ))}
               </span>

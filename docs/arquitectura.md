@@ -104,4 +104,6 @@ erDiagram
   clients ||--o{ conversations : participa
   conversations ||--o{ messages : contem
   user ||--o{ notifications : recebe
+  consultants }o--o| media : "fotografia"
+  site_settings }o--o{ media : "banner / fundos"
 ```

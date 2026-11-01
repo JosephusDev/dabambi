@@ -139,6 +139,14 @@ tstzrange(inicio, fim) WITH &&) WHERE (estado <> 'cancelada')`. Com 3+ pedidos s
 - **Sem WebSockets:** mensagens e notificações por polling de 25–30 s, pausado com o separador inactivo.
 - **Rate limit em BD** (login, registo, contacto), porque em serverless a memória não é partilhada.
 - **Páginas públicas estáticas/ISR** (rápidas com Internet fraca); CSP sem nonce para não as tornar dinâmicas.
+- **Conteúdo do site editável** (`/admin/site`): textos num JSON por secção (`site_settings`) validado com
+  Zod e fundido com o conteúdo de origem (um registo inválido nunca parte o site); imagens na própria BD
+  (`media`, `bytea`), convertidas para WebP com `sharp` e servidas em `/api/media/[id]` com cache imutável.
+  Ao publicar, `updateTag` limpa a cache e as páginas ISR regeneram-se.
+- **PDF na Vercel:** `@react-pdf/renderer` fica externo (dentro do bundle usaria o React do servidor);
+  o `rimraf` (dependência indirecta do `exceljs`) vai em `transpilePackages`, porque o atalho com hash que o
+  Turbopack cria para ele ficava partido na função. O logótipo dos PDF/Excel está embutido
+  (`scripts/gerar-logo-pdf.mjs`), já que a pasta `public/` não está no disco das funções.
 - **Versões actuais das bibliotecas:** Next.js 16 (`proxy.ts`), TanStack Table v9, FullCalendar 7 (plugins em
   `@fullcalendar/react/*`, vistas como separadores), Zod 4, Tailwind 4, shadcn com `Field`.
 

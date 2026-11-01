@@ -6,7 +6,8 @@ import { DIA_REGEX } from "@/lib/time";
 import { requireRoleApi } from "@/server/auth/session";
 import { db } from "@/server/db/client";
 import { renderReportExcel } from "@/server/excel/report-excel";
-import { renderReportPdf } from "@/server/pdf/report-pdf";
+import { gerarPdfComDiagnostico } from "@/server/pdf/safe-render";
+import { getConteudoSite } from "@/server/site";
 import { isBusinessError } from "@/server/services/errors";
 import { buildReport, TIPOS_RELATORIO } from "@/server/services/reports";
 
@@ -38,7 +39,19 @@ export async function GET(request: Request, { params }: RouteContext<"/api/relat
   try {
     const relatorio = await buildReport(db, tipo, de, ate);
     const nome = `relatorio-${tipo}-${de}-a-${ate}.${formato}`;
-    const corpo = formato === "pdf" ? await renderReportPdf(relatorio) : await renderReportExcel(relatorio);
+    let corpo: Buffer;
+    if (formato === "pdf") {
+      // Import dinâmico dentro do diagnóstico: apanha também falhas ao carregar a biblioteca de PDF.
+      const r = await gerarPdfComDiagnostico(
+        async () =>
+          (await import("@/server/pdf/report-pdf")).renderReportPdf(relatorio, (await getConteudoSite()).contactos),
+        { contexto: `relatorio-${tipo}`, mostrarDetalhe: true },
+      );
+      if (!r.ok) return r.response;
+      corpo = r.pdf;
+    } else {
+      corpo = await renderReportExcel(relatorio);
+    }
     return new Response(new Uint8Array(corpo), {
       headers: {
         "Content-Type":

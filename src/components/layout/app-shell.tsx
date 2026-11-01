@@ -19,7 +19,9 @@ export async function AppShell({ role, user, children }: Props) {
   return (
     <SidebarProvider defaultOpen={defaultOpen}>
       <AppSidebar role={role} user={user} />
-      <SidebarInset>
+      {/* min-w-0: sem isto, uma tabela larga alarga a página inteira (rolagem horizontal);
+          com ele, as tabelas rolam dentro do seu próprio contentor. */}
+      <SidebarInset className="min-w-0">
         <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur">
           <SidebarTrigger aria-label="Mostrar ou esconder o menu" />
           <Separator orientation="vertical" className="h-5" />
@@ -29,7 +31,7 @@ export async function AppShell({ role, user, children }: Props) {
             <ThemeToggle />
           </div>
         </header>
-        <div id="conteudo" className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6">
+        <div id="conteudo" className="mx-auto w-full max-w-6xl min-w-0 flex-1 p-4 sm:p-6">
           {children}
         </div>
       </SidebarInset>

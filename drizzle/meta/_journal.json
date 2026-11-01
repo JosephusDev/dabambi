@@ -15,6 +15,13 @@
       "when": 1792670973348,
       "tag": "0001_sobreposicao_e_pesquisa",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793534812644,
+      "tag": "0002_conteudo_do_site",
+      "breakpoints": true
     }
   ]
 }

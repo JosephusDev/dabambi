@@ -38,12 +38,15 @@ const nextConfig: NextConfig = {
   // Modelo de cache "clássico" (estático/ISR com `revalidate`) — ver README, secção Decisões.
   cacheComponents: false,
   poweredByHeader: false,
-  // O @react-pdf/renderer corre em Node.js e não deve ser empacotado pelo bundler.
-  serverExternalPackages: ["@react-pdf/renderer"],
-  // O logótipo é lido do disco ao gerar PDFs: tem de ir junto com a função na Vercel.
-  outputFileTracingIncludes: {
-    "/api/propostas/[id]/pdf": ["./public/brand/logo-dabambi.png"],
-    "/api/relatorios/[tipo]": ["./public/brand/logo-dabambi.png"],
+  // O rimraf (usado pelo exceljs via `tmp`) está na lista de externos do Next 16, mas não é
+  // dependência directa: o Turbopack liga-o por um atalho com hash (.next/node_modules/rimraf-<hash>)
+  // que fica partido nas funções da Vercel — era a causa do erro 500 nos PDF. Com
+  // transpilePackages vai dentro do bundle. (O @react-pdf/renderer tem de continuar externo:
+  // dentro do bundle usaria o React do servidor e falha a renderizar.)
+  transpilePackages: ["rimraf"],
+  experimental: {
+    // Envio de imagens em /admin/site (até 4 MB, abaixo do limite de 4,5 MB da Vercel).
+    serverActions: { bodySizeLimit: "4.5mb" },
   },
   reactStrictMode: true,
   // O Turbopack processa o Tailwind CSS v4 directamente (sem PostCSS).

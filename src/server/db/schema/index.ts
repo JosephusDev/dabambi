@@ -10,4 +10,5 @@ export * from "./requests";
 export * from "./documents";
 export * from "./proposals";
 export * from "./messaging";
+export * from "./site";
 export * from "./relations";

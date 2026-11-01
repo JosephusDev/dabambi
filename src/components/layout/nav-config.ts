@@ -7,6 +7,7 @@ import {
   CalendarDays,
   CalendarPlus,
   FileSignature,
+  Globe,
   Inbox,
   LayoutDashboard,
   ListChecks,
@@ -70,6 +71,7 @@ export const NAV_BY_ROLE: Record<Role, NavGroup[]> = {
       label: "Configuração",
       items: [
         { href: "/admin/utilizadores", label: "Utilizadores", icon: UserCog },
+        { href: "/admin/site", label: "Gestão do site", icon: Globe },
         { href: "/admin/servicos", label: "Serviços", icon: Tags },
         { href: "/admin/relatorios", label: "Relatórios", icon: BarChart3 },
         { href: "/admin/design", label: "Design system", icon: Palette },

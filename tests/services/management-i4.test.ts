@@ -122,8 +122,11 @@ describe("painel, feedback, relatórios e lembretes", () => {
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(xlsx as unknown as ArrayBuffer);
     const ws = wb.worksheets[0];
-    expect(ws?.getRow(4).getCell(1).value).toBe("Data e hora");
-    expect(ws?.rowCount).toBe(5); // título, período, linha vazia, cabeçalho, 1 linha
+    expect(ws?.getImages()).toHaveLength(1); // logótipo
+    expect(ws?.getImages()[0]?.range.tl.nativeCol).toBe(0); // no canto superior esquerdo
+    expect(ws?.getImages()[0]?.range.tl.nativeRow).toBe(0);
+    expect(ws?.getRow(5).getCell(1).value).toBe("Data e hora");
+    expect(ws?.rowCount).toBe(6); // logótipo, título, período, linha vazia, cabeçalho, 1 linha
 
     for (const tipo of ["clientes", "propostas"] as const) {
       const r = await buildReport(db, tipo, inicioMes, hoje);

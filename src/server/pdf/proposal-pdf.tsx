@@ -3,14 +3,14 @@
  * Usa a fonte Helvetica embutida no PDF (sem descarregar fontes: rápido e sem dependências).
  */
 import "server-only";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { Document, Image, Page, renderToBuffer, StyleSheet, Text, View } from "@react-pdf/renderer";
 import { formatDate, formatDateTime, formatKz } from "@/lib/format";
 import { ESTADO_PROPOSTA_LABEL } from "@/lib/labels";
 import { fromCents, lineTotalCents } from "@/lib/money";
 import { site } from "@/lib/site";
+import { CONTEUDO_PADRAO, type ConteudoSite } from "@/lib/validations/site-content";
 import type { PropostaDetalhe } from "@/server/services/proposals";
+import { LOGO_ALTURA, LOGO_LARGURA, LOGO_PNG_BASE64 } from "./logo-data";
 
 const AZUL = "#0737B2";
 const AZUL_ESCURO = "#0A2A7A";
@@ -24,7 +24,7 @@ const pct = (v: string) => `${Number(v).toLocaleString("pt-AO", { maximumFractio
 const s = StyleSheet.create({
   page: { padding: 40, fontSize: 10, fontFamily: "Helvetica", color: "#171717" },
   topo: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
-  logo: { width: 150, height: 65 },
+  logo: { width: 150, height: (150 * LOGO_ALTURA) / LOGO_LARGURA },
   empresa: { textAlign: "right", fontSize: 8.5, color: CINZA, lineHeight: 1.4 },
   faixa: {
     marginTop: 18,
@@ -88,15 +88,18 @@ const s = StyleSheet.create({
   },
 });
 
-async function carregarLogo(): Promise<Buffer | null> {
-  try {
-    return await readFile(path.join(process.cwd(), "public", "brand", "logo-dabambi.png"));
-  } catch {
-    return null; // sem logótipo o PDF continua a ser gerado
-  }
-}
+/** Logótipo embutido no código (na Vercel a pasta public/ não está no disco da função). */
+const LOGO = Buffer.from(LOGO_PNG_BASE64, "base64");
 
-function PropostaDocumento({ p, logo }: { p: PropostaDetalhe; logo: Buffer | null }) {
+function PropostaDocumento({
+  p,
+  logo,
+  empresa,
+}: {
+  p: PropostaDetalhe;
+  logo: Buffer | null;
+  empresa: ConteudoSite["contactos"];
+}) {
   return (
     <Document
       title={`Proposta ${p.numero}`}
@@ -114,10 +117,10 @@ function PropostaDocumento({ p, logo }: { p: PropostaDetalhe; logo: Buffer | nul
           )}
           <View style={s.empresa}>
             <Text style={s.forte}>{site.name}</Text>
-            <Text>NIF {site.nif}</Text>
-            <Text>{site.contactos.morada}</Text>
-            <Text>{site.contactos.telefones.map((t) => t.label).join(" · ")}</Text>
-            <Text>{site.contactos.email}</Text>
+            {empresa.nif ? <Text>NIF {empresa.nif}</Text> : null}
+            <Text>{empresa.morada}</Text>
+            <Text>{empresa.telefones.join(" · ")}</Text>
+            <Text>{empresa.email}</Text>
           </View>
         </View>
 
@@ -185,7 +188,10 @@ function PropostaDocumento({ p, logo }: { p: PropostaDetalhe; logo: Buffer | nul
   );
 }
 
-export async function renderProposalPdf(p: PropostaDetalhe): Promise<Buffer> {
-  const logo = await carregarLogo();
-  return renderToBuffer(<PropostaDocumento p={p} logo={logo} />);
+/** `empresa`: contactos editáveis do site (por omissão, os de origem). */
+export async function renderProposalPdf(
+  p: PropostaDetalhe,
+  empresa: ConteudoSite["contactos"] = CONTEUDO_PADRAO.contactos,
+): Promise<Buffer> {
+  return renderToBuffer(<PropostaDocumento p={p} logo={LOGO} empresa={empresa} />);
 }

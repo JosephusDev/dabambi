@@ -2,12 +2,15 @@
  * PDF genérico de relatório (tabela em A4 horizontal, com o logótipo e um resumo).
  */
 import "server-only";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { Document, Image, Page, renderToBuffer, StyleSheet, Text, View } from "@react-pdf/renderer";
 import { formatDateTime } from "@/lib/format";
 import { site } from "@/lib/site";
+import { CONTEUDO_PADRAO, type ConteudoSite } from "@/lib/validations/site-content";
 import type { Relatorio } from "@/server/services/reports";
+import { LOGO_ALTURA, LOGO_LARGURA, LOGO_PNG_BASE64 } from "./logo-data";
+
+/** Logótipo embutido no código (na Vercel a pasta public/ não está no disco da função). */
+const LOGO = Buffer.from(LOGO_PNG_BASE64, "base64");
 
 const AZUL_ESCURO = "#0A2A7A";
 const CINZA = "#525252";
@@ -18,8 +21,9 @@ const limpo = (s: string) => s.replace(/[  ]/g, " ");
 
 const s = StyleSheet.create({
   page: { padding: 32, fontSize: 8.5, fontFamily: "Helvetica", color: "#171717" },
-  topo: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 12 },
-  logo: { width: 110, height: 48 },
+  topo: { flexDirection: "row", alignItems: "center", gap: 14, marginBottom: 12 },
+  logo: { width: 110, height: (110 * LOGO_ALTURA) / LOGO_LARGURA },
+  empresa: { marginLeft: "auto", textAlign: "right", fontSize: 7.5, color: CINZA, lineHeight: 1.4 },
   titulo: { fontSize: 14, fontFamily: "Helvetica-Bold", color: AZUL_ESCURO },
   periodo: { color: CINZA, marginTop: 2 },
   resumo: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 },
@@ -49,8 +53,11 @@ const s = StyleSheet.create({
   },
 });
 
-export async function renderReportPdf(r: Relatorio): Promise<Buffer> {
-  const logo = await readFile(path.join(process.cwd(), "public", "brand", "logo-dabambi.png")).catch(() => null);
+/** `empresa`: contactos editáveis do site (por omissão, os de origem). */
+export async function renderReportPdf(
+  r: Relatorio,
+  empresa: ConteudoSite["contactos"] = CONTEUDO_PADRAO.contactos,
+): Promise<Buffer> {
   const totalLargura = r.colunas.reduce((n, c) => n + c.largura, 0);
   const valor = (v: string | number | undefined, tipo?: string) =>
     typeof v === "number" ? (tipo === "moeda" ? kz(v) : String(v)) : limpo(v ?? "");
@@ -58,13 +65,19 @@ export async function renderReportPdf(r: Relatorio): Promise<Buffer> {
   const doc = (
     <Document title={`${r.titulo} — ${r.periodo}`} author={site.name} language="pt-AO">
       <Page size="A4" orientation="landscape" style={s.page}>
+        {/* Logótipo no canto superior esquerdo, título ao lado e dados da empresa à direita. */}
         <View style={s.topo}>
+          {/* eslint-disable-next-line jsx-a11y/alt-text -- o Image do react-pdf não tem "alt". */}
+          <Image style={s.logo} src={{ data: LOGO, format: "png" }} />
           <View>
             <Text style={s.titulo}>{r.titulo}</Text>
             <Text style={s.periodo}>Período: {r.periodo}</Text>
           </View>
-          {/* eslint-disable-next-line jsx-a11y/alt-text -- o Image do react-pdf não tem "alt". */}
-          {logo ? <Image style={s.logo} src={{ data: logo, format: "png" }} /> : <Text>{site.name}</Text>}
+          <View style={s.empresa}>
+            <Text>{site.name}</Text>
+            {empresa.nif ? <Text>NIF {empresa.nif}</Text> : null}
+            <Text>{empresa.email}</Text>
+          </View>
         </View>
         <View style={s.resumo}>
           {r.resumo.map((x) => (

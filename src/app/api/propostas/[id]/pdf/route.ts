@@ -5,7 +5,8 @@
 import { z } from "zod";
 import { requireRoleApi } from "@/server/auth/session";
 import { db } from "@/server/db/client";
-import { renderProposalPdf } from "@/server/pdf/proposal-pdf";
+import { gerarPdfComDiagnostico } from "@/server/pdf/safe-render";
+import { getConteudoSite } from "@/server/site";
 import { clientIdOfUser } from "@/server/services/clients";
 import { consultantIdOfUser } from "@/server/services/catalog";
 import { getProposal, type ViewerCtx } from "@/server/services/proposals";
@@ -35,7 +36,13 @@ export async function GET(_req: Request, { params }: RouteContext<"/api/proposta
   // 404 (e não 403) para não revelar a existência de propostas de outros clientes.
   if (!proposta) return Response.json({ error: "Proposta não encontrada." }, { status: 404 });
 
-  const pdf = await renderProposalPdf(proposta);
+  const r = await gerarPdfComDiagnostico(
+    async () =>
+      (await import("@/server/pdf/proposal-pdf")).renderProposalPdf(proposta, (await getConteudoSite()).contactos),
+    { contexto: "proposta", mostrarDetalhe: auth.ctx.role === "admin" },
+  );
+  if (!r.ok) return r.response;
+  const pdf = r.pdf;
   return new Response(new Uint8Array(pdf), {
     headers: {
       "Content-Type": "application/pdf",

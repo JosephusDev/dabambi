@@ -8,10 +8,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { site } from "@/lib/site";
+import { telHref, whatsappHref } from "@/lib/validations/site-content";
 import { PUBLIC_NAV } from "./public-nav";
 
-export function MobileNav() {
+export function MobileNav({ telefone, whatsapp }: { telefone?: string; whatsapp: string }) {
   const [open, setOpen] = useState(false);
   const fechar = () => setOpen(false);
 
@@ -48,10 +48,12 @@ export function MobileNav() {
             <Link href="/area-reservada">Área do cliente</Link>
           </Button>
           <div className="mt-6 space-y-3 text-sm">
-            <a href={site.contactos.telefones[0].href} className="flex items-center gap-2">
-              <Phone className="size-4 text-brand-blue" aria-hidden /> {site.contactos.telefones[0].label}
-            </a>
-            <a href={site.contactos.whatsappHref} target="_blank" rel="noopener" className="flex items-center gap-2">
+            {telefone ? (
+              <a href={telHref(telefone)} className="flex items-center gap-2">
+                <Phone className="size-4 text-brand-blue" aria-hidden /> {telefone}
+              </a>
+            ) : null}
+            <a href={whatsappHref(whatsapp)} target="_blank" rel="noopener" className="flex items-center gap-2">
               <MessageCircle className="size-4 text-brand-blue" aria-hidden /> WhatsApp
               <span className="sr-only">(abre numa nova janela)</span>
             </a>

@@ -2,7 +2,7 @@
  * Clientes, consultores e disponibilidade semanal.
  */
 import { sql } from "drizzle-orm";
-import { check, index, pgTable, smallint, text, time, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, index, integer, pgTable, smallint, text, time, uuid } from "drizzle-orm/pg-core";
 import { user } from "./auth";
 import { timestamps, tz } from "./columns";
 import { tipoClienteEnum } from "./enums";
@@ -37,8 +37,12 @@ export const consultants = pgTable("consultants", {
     .references(() => user.id, { onDelete: "cascade" }),
   especialidade: text().notNull(),
   bio: text(),
-  /** Chave do objecto da fotografia no bucket (opcional). */
+  /** Fotografia (id na tabela media). */
   fotoKey: text(),
+  /** Aparece na página pública "Equipa". */
+  mostrarNoSite: boolean().notNull().default(true),
+  /** Ordem na página "Equipa" (menor primeiro). */
+  ordem: integer().notNull().default(0),
   ...timestamps,
 });
 
