@@ -2,11 +2,11 @@
  * Página inicial (landing page). Gerada estaticamente e regenerada de hora a hora (ISR) ou
  * logo que o administrador altera o conteúdo em /admin/site.
  *
- * Linguagem visual: blocos de cor sólida da marca (azul-escuro, amarelo, branco), tipografia
- * grande e fotografias/cartazes reais — sem gradientes nem efeitos decorativos.
- * Movimento: entrada do topo ao carregar, secções que aparecem ao rolar (`data-surgir`),
- * carrosséis de cartões e imagens e uma faixa contínua de software. Tudo leve e desligado
- * para quem pede "reduzir movimento".
+ * Linguagem visual: papel quente, tinta quase preta, azul do logótipo para acções e amarelo
+ * como destaque — sempre cor sólida, sem gradientes. Tipografia fluida (texto-display,
+ * texto-titulo…) e margens fluidas (contentor, secao) definidas em globals.css.
+ * Movimento: título palavra a palavra, imagem que se revela em cortina, contadores, faixa
+ * contínua, carrosséis e secções que aparecem ao rolar (`data-surgir`).
  */
 import {
   ArrowRight,
@@ -30,10 +30,10 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { type CSSProperties, Fragment, type ReactNode } from "react";
 import { Carrossel, SequenciaImagens } from "@/components/public/carousel";
+import { Contador } from "@/components/public/motion";
 import { fundoUrl, SiteImage } from "@/components/public/site-image";
-import { Button } from "@/components/ui/button";
 import { formatKz, initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { mediaUrl, telHref, whatsappHref } from "@/lib/validations/site-content";
@@ -43,7 +43,6 @@ import { getConteudoSite } from "@/server/site";
 
 export const revalidate = 3600;
 
-/** Ícones das áreas de actuação e dos selos de confiança (pela ordem em que aparecem). */
 const ICONES_AREAS = [Landmark, Building2, Scale, GraduationCap, Briefcase, Users] as const;
 const ICONES_CONFIANCA = [BadgeCheck, Video, Building2, Check] as const;
 
@@ -54,18 +53,68 @@ const PASSOS = [
   { icon: CalendarClock, titulo: "Acompanhamento", texto: "Veja em que fase está o seu processo, sem telefonar." },
 ] as const;
 
-/** Pequeno título de secção com traço amarelo. */
-function Sobretitulo({ children, claro = false }: { children: ReactNode; claro?: boolean }) {
+const atraso = (n: number) => ({ "--atraso": n }) as CSSProperties;
+
+/** Etiqueta de secção (pequena, em maiúsculas, com traço amarelo). */
+function Etiqueta({ children, claro = false }: { children: ReactNode; claro?: boolean }) {
   return (
-    <p
-      className={cn(
-        "flex items-center gap-3 text-xs font-semibold tracking-[0.16em] uppercase sm:text-sm",
-        claro ? "text-primary" : "text-brand-blue",
-      )}
-    >
-      <span aria-hidden className="h-0.5 w-8 bg-primary" />
+    <p className={cn("flex items-center gap-3 texto-etiqueta", claro ? "text-ouro" : "text-azul")}>
+      <span aria-hidden className="h-0.5 w-8 rounded-full bg-ouro" />
       {children}
     </p>
+  );
+}
+
+/** Divide um texto em palavras que sobem uma a uma (cada palavra numa "janela" que a recorta). */
+function Palavras({
+  texto,
+  inicio = 0,
+  className,
+  sufixo,
+}: {
+  texto: string;
+  inicio?: number;
+  className?: string;
+  /** Pontuação colada à última palavra, sem a cor dela (ex.: a vírgula depois do destaque). */
+  sufixo?: string;
+}) {
+  const palavras = texto.split(/\s+/).filter(Boolean);
+  return (
+    <>
+      {palavras.map((p, i) => (
+        <Fragment key={i}>
+          {i > 0 ? " " : null}
+          <span className="inline-block overflow-hidden pb-[0.08em] align-bottom">
+            <span className={cn("animate-palavra", className)} style={atraso(inicio + i)}>
+              {p}
+            </span>
+            {sufixo && i === palavras.length - 1 ? (
+              <span className="animate-palavra" style={atraso(inicio + i)}>
+                {sufixo}
+              </span>
+            ) : null}
+          </span>
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+/** Botão principal: pílula escura com círculo amarelo que roda ao passar o rato. */
+function BotaoPrincipal({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "group inline-flex h-14 items-center justify-between gap-4 rounded-full bg-tinta pr-2 pl-7 font-semibold text-papel transition-colors duration-300 hover:bg-azul hover:text-white dark:hover:text-noite",
+        className,
+      )}
+    >
+      {children}
+      <span className="flex size-10 items-center justify-center rounded-full bg-ouro text-ouro-tinta transition-transform duration-300 group-hover:rotate-45">
+        <ArrowUpRight className="size-5" aria-hidden />
+      </span>
+    </Link>
   );
 }
 
@@ -77,12 +126,19 @@ export default async function HomePage() {
   ]);
   const { contactos: c, inicio, academia, software, dimensoes } = conteudo;
   const fundo = fundoUrl(inicio.fundoBanner, dimensoes);
-  // O título termina com ponto final, a não ser que o administrador já tenha posto pontuação.
   const ultimaParte = inicio.tituloSublinhado || inicio.tituloDepois || inicio.tituloDestaque || inicio.tituloAntes;
   const pontoFinal = /[.!?…]$/.test(ultimaParte.trim()) ? "" : ".";
   const academiaWhatsapp = academia.whatsapp || c.whatsapp;
 
-  /** Imagens que passam no topo: banner (editável) e os dois cartazes da academia. */
+  // Contagem de palavras para encadear os atrasos do título.
+  const nPal = (t: string) => t.split(/\s+/).filter(Boolean).length;
+  const n1 = nPal(inicio.tituloAntes);
+  const n2 = n1 + nPal(inicio.tituloDestaque);
+  // Pontuação no início da continuação (", legal e…") fica colada à palavra em destaque.
+  const pontuacao = inicio.tituloDestaque ? (inicio.tituloDepois.match(/^[,.;:!?…]+/)?.[0] ?? "") : "";
+  const depois = inicio.tituloDepois.slice(pontuacao.length).trim();
+  const n3 = n2 + nPal(depois);
+
   const imagensTopo = [
     {
       id: inicio.imagemBanner,
@@ -103,142 +159,108 @@ export default async function HomePage() {
     },
   ];
 
-  // Faixa de software: marcas em destaque + soluções.
-  const faixa = [
-    ...software.marcas.map((t) => ({ t, marca: true })),
-    ...software.solucoes.map((t) => ({ t, marca: false })),
-  ];
+  const faixa = [...software.marcas, ...software.solucoes];
 
   return (
     <>
-      {/* ───────────── TOPO ───────────── */}
-      <section className={fundo ? "relative overflow-hidden bg-navy text-white" : "relative overflow-hidden"}>
+      {/* ═════════════ TOPO ═════════════ */}
+      <section className={cn("relative overflow-hidden", fundo && "bg-noite text-white")}>
         {fundo ? (
           <>
-            {/* Papel de fundo escolhido pelo administrador, com camada sólida para o texto ser legível. */}
             <Image src={fundo} alt="" fill preload sizes="100vw" className="object-cover" />
-            <div aria-hidden className="absolute inset-0 bg-navy/85" />
+            <div aria-hidden className="absolute inset-0 bg-noite/85" />
           </>
         ) : null}
 
-        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-4 pt-10 pb-20 md:pt-16 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:pb-28">
-          <div>
-            <p
-              style={{ "--atraso": 0 } as React.CSSProperties}
-              className={cn(
-                "inline-flex animate-entrar items-center gap-2 rounded-full px-3 py-1 text-xs font-medium sm:text-sm",
-                fundo ? "bg-white/10 ring-1 ring-white/25" : "bg-brand-blue-soft text-brand-blue",
-              )}
-            >
-              <span className="relative flex size-2" aria-hidden>
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-60" />
-                <span className="relative inline-flex size-2 rounded-full bg-primary" />
-              </span>
-              {inicio.etiqueta}
-            </p>
-            <h1
-              style={{ "--atraso": 1 } as React.CSSProperties}
-              className="mt-6 animate-entrar text-[clamp(2.6rem,6.2vw,4.75rem)] leading-[1.02] font-extrabold tracking-tight text-balance"
-            >
-              {inicio.tituloAntes}
-              {inicio.tituloDestaque ? (
-                <>
-                  {" "}
-                  <span className={fundo ? "text-primary" : "text-brand-blue"}>{inicio.tituloDestaque}</span>
-                </>
-              ) : null}
-              {inicio.tituloDepois}
-              {inicio.tituloSublinhado ? (
-                <>
-                  {" "}
-                  <span className="relative inline-block whitespace-nowrap">
-                    <span className="relative z-10">{inicio.tituloSublinhado}</span>
-                    <span
-                      aria-hidden
-                      className="absolute inset-x-0 bottom-[0.08em] -z-0 h-[0.28em] origin-left animate-entrar bg-primary"
-                      style={{ "--atraso": 5 } as React.CSSProperties}
-                    />
-                  </span>
-                </>
-              ) : null}
-              {pontoFinal}
-            </h1>
-            <p
-              style={{ "--atraso": 2 } as React.CSSProperties}
-              className={cn(
-                "mt-6 max-w-xl animate-entrar text-lg leading-relaxed whitespace-pre-line",
-                fundo ? "text-white/85" : "text-muted-foreground",
-              )}
-            >
-              {inicio.subtitulo}
-            </p>
-            <div
-              style={{ "--atraso": 3 } as React.CSSProperties}
-              className="mt-9 flex animate-entrar flex-col gap-3 sm:flex-row"
-            >
-              <Button size="lg" asChild className="group h-13 rounded-full px-7 text-base">
-                <Link href="/cliente/marcar">
-                  Marcar reunião
-                  <ArrowRight className="transition-transform group-hover:translate-x-1" aria-hidden />
-                </Link>
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                asChild
+        <div className="relative contentor pt-[clamp(2rem,1rem+4vw,5rem)] pb-[clamp(3rem,2rem+4vw,6rem)]">
+          <div className="grid gap-y-8 lg:grid-cols-12 lg:items-end lg:gap-x-10">
+            <div className="lg:col-span-8">
+              <p
                 className={cn(
-                  "h-13 rounded-full px-7 text-base",
-                  fundo &&
-                    "border-white/40 bg-transparent text-white hover:bg-white hover:text-navy dark:bg-transparent",
+                  "inline-flex animate-entrar items-center gap-2.5 rounded-full border px-3.5 py-1.5 text-sm font-medium",
+                  fundo ? "border-white/25 bg-white/10" : "border-linha bg-card",
                 )}
               >
-                <a href={whatsappHref(c.whatsapp)} target="_blank" rel="noopener">
-                  <MessageCircle aria-hidden /> Falar no WhatsApp
+                <span className="relative flex size-2" aria-hidden>
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-ouro opacity-75" />
+                  <span className="relative inline-flex size-2 rounded-full bg-ouro" />
+                </span>
+                {inicio.etiqueta}
+              </p>
+              <h1 className="mt-6 texto-display text-balance">
+                <Palavras texto={inicio.tituloAntes} />{" "}
+                {inicio.tituloDestaque ? (
+                  <>
+                    <Palavras
+                      texto={inicio.tituloDestaque}
+                      inicio={n1}
+                      className={fundo ? "text-ouro" : "text-azul"}
+                      sufixo={pontuacao}
+                    />{" "}
+                  </>
+                ) : null}
+                <Palavras texto={depois} inicio={n2} />{" "}
+                {inicio.tituloSublinhado ? (
+                  <span className="relative inline-block whitespace-nowrap">
+                    <Palavras texto={inicio.tituloSublinhado + pontoFinal} inicio={n3} className="relative z-10" />
+                    <span
+                      aria-hidden
+                      className="absolute inset-x-0 bottom-[0.12em] h-[0.22em] animate-sublinhar rounded-full bg-ouro"
+                    />
+                  </span>
+                ) : (
+                  pontoFinal
+                )}
+              </h1>
+            </div>
+
+            <div className="lg:col-span-4 lg:pb-3">
+              <p
+                style={atraso(6)}
+                className={cn(
+                  "animate-entrar texto-lead whitespace-pre-line",
+                  fundo ? "text-white/80" : "text-tinta-suave",
+                )}
+              >
+                {inicio.subtitulo}
+              </p>
+              <div
+                style={atraso(7)}
+                className="mt-7 flex animate-entrar flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row"
+              >
+                <BotaoPrincipal href="/cliente/marcar" className={fundo ? "bg-white text-noite" : undefined}>
+                  Marcar reunião
+                </BotaoPrincipal>
+                <a
+                  href={whatsappHref(c.whatsapp)}
+                  target="_blank"
+                  rel="noopener"
+                  className={cn(
+                    "inline-flex h-14 items-center justify-center gap-2 rounded-full border px-7 font-semibold transition-colors duration-300",
+                    fundo
+                      ? "border-white/30 hover:bg-white hover:text-noite"
+                      : "border-tinta/20 hover:border-tinta hover:bg-tinta hover:text-papel",
+                  )}
+                >
+                  <MessageCircle className="size-5" aria-hidden /> WhatsApp
                   <span className="sr-only">(abre numa nova janela)</span>
                 </a>
-              </Button>
+              </div>
             </div>
-            <ul
-              style={{ "--atraso": 4 } as React.CSSProperties}
-              className={cn(
-                "mt-12 grid animate-entrar gap-3 border-t pt-6 text-sm sm:grid-cols-3",
-                fundo ? "border-white/20" : "",
-              )}
-            >
-              {inicio.confianca.map((texto, i) => {
-                const Icon = ICONES_CONFIANCA[i % ICONES_CONFIANCA.length]!;
-                return (
-                  <li
-                    key={texto}
-                    className={cn("flex items-center gap-2", fundo ? "text-white/85" : "text-foreground/80")}
-                  >
-                    <Icon className={cn("size-4 shrink-0", fundo ? "text-primary" : "text-brand-blue")} aria-hidden />
-                    {texto}
-                  </li>
-                );
-              })}
-            </ul>
           </div>
 
-          {/* Imagens a passar + cartões que mostram o produto. O bloco amarelo atrás é cor sólida. */}
-          <div
-            style={{ "--atraso": 2 } as React.CSSProperties}
-            className="relative mx-auto w-full max-w-xl animate-entrar lg:max-w-none"
-          >
-            <div
-              aria-hidden
-              className="absolute -right-3 -bottom-3 h-full w-full rounded-[2rem] bg-primary sm:-right-5 sm:-bottom-5"
-            />
-            <div className="relative overflow-hidden rounded-[2rem] bg-brand-blue-surface ring-1 ring-black/5">
+          {/* Mosaico: imagem grande (que se revela em cortina) + três cartões. */}
+          <div className="mt-[clamp(2.5rem,2rem+3vw,4.5rem)] grid gap-4 lg:grid-cols-12">
+            <div className="relative animate-cortina overflow-hidden rounded-[2rem] bg-azul lg:col-span-8">
               <SequenciaImagens rotulo="Imagens da Dabambi Consultoria">
                 {imagensTopo.map((img, i) => (
-                  <div key={i} className="flex aspect-[5/4] items-center justify-center">
+                  <div key={i} className="flex aspect-[4/3] items-center justify-center sm:aspect-[16/10]">
                     <SiteImage
                       imagemId={img.id}
                       dimensoes={dimensoes}
                       origem={img.origem}
                       alt={img.alt}
-                      sizes="(min-width: 1024px) 600px, 100vw"
+                      sizes="(min-width: 1024px) 840px, 100vw"
                       preload={i === 0}
                       className="h-full w-full object-contain"
                     />
@@ -246,287 +268,295 @@ export default async function HomePage() {
                 ))}
               </SequenciaImagens>
             </div>
-            <div className="absolute -bottom-8 -left-2 w-60 animate-flutuar rounded-2xl border bg-background p-4 text-foreground shadow-xl sm:-left-10">
-              <p className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                <CalendarCheck className="size-4 text-success-foreground" aria-hidden /> Reunião confirmada
-              </p>
-              <p className="mt-1 font-semibold">Plano de negócio</p>
-              <p className="text-sm text-muted-foreground">Quinta-feira · 09:00 · Presencial</p>
-            </div>
-            <div
-              className="absolute -top-5 -right-2 hidden animate-flutuar rounded-2xl bg-navy px-4 py-3 text-navy-foreground shadow-xl sm:block"
-              style={{ animationDelay: "-3s" }}
-            >
-              <p className="text-xs opacity-80">Apuramento de imposto</p>
-              <p className="font-semibold tracking-wide">IVA · IRT · IPU · Selo</p>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* ───────────── FAIXA DE SOFTWARE ───────────── */}
-      {software.visivel && faixa.length > 0 ? (
-        <section aria-labelledby="software" className="overflow-hidden bg-navy text-navy-foreground">
-          <div className="mx-auto flex max-w-7xl items-center">
-            <h2
-              id="software"
-              className="relative z-10 shrink-0 bg-navy py-5 pr-6 pl-4 text-sm font-semibold sm:border-r sm:border-white/15"
-            >
-              <span className="hidden sm:inline">{software.titulo}</span>
-              <span className="sm:hidden">Software AGT</span>
-            </h2>
-            <div className="min-w-0 flex-1 overflow-hidden py-5">
-              {/* Duas cópias seguidas: a animação desloca 50% e recomeça sem salto. */}
-              <div className="flex w-max animate-faixa">
-                {[0, 1].map((copia) => (
-                  <ul key={copia} aria-hidden={copia === 1} className="flex shrink-0 items-center">
-                    {faixa.map(({ t, marca }) => (
-                      <li key={t} className="flex items-center whitespace-nowrap">
-                        <span className={cn("px-5 text-sm", marca ? "font-bold text-primary" : "text-white/80")}>
-                          {t}
-                        </span>
-                        <span aria-hidden className="size-1 rounded-full bg-white/30" />
-                      </li>
-                    ))}
-                  </ul>
-                ))}
+            <div className="grid gap-4 sm:grid-cols-3 lg:col-span-4 lg:grid-cols-1">
+              <div
+                style={atraso(8)}
+                className="flex animate-entrar flex-col justify-between rounded-[2rem] bg-noite p-7 text-white"
+              >
+                <p className="text-sm text-white/70">Serviços com marcação online</p>
+                <p className="mt-6 font-[family-name:var(--font-display)] text-6xl font-bold tracking-tight">
+                  <Contador valor={servicos.length} />
+                </p>
+              </div>
+              <div
+                style={atraso(9)}
+                className="flex animate-entrar flex-col justify-between rounded-[2rem] bg-ouro p-7 text-ouro-tinta"
+              >
+                <p className="text-sm opacity-80">Apuramento de imposto</p>
+                <p className="mt-6 texto-subtitulo">IVA · IRT · IPU · Selo · IAC</p>
+              </div>
+              <div
+                style={atraso(10)}
+                className="flex animate-entrar flex-col justify-between rounded-[2rem] border border-linha bg-card p-7"
+              >
+                <p className="flex items-center gap-2 text-sm text-tinta-suave">
+                  <CalendarCheck className="size-4 text-azul" aria-hidden /> Reunião confirmada
+                </p>
+                <div className="mt-6">
+                  <p className="texto-subtitulo">Plano de negócio</p>
+                  <p className="text-sm text-tinta-suave">Quinta-feira · 09:00 · Presencial</p>
+                </div>
               </div>
             </div>
           </div>
+
+          <ul
+            style={atraso(11)}
+            className={cn(
+              "mt-8 flex animate-entrar flex-wrap gap-x-8 gap-y-3 text-sm",
+              fundo ? "text-white/80" : "text-tinta-suave",
+            )}
+          >
+            {inicio.confianca.map((texto, i) => {
+              const Icon = ICONES_CONFIANCA[i % ICONES_CONFIANCA.length]!;
+              return (
+                <li key={texto} className="flex items-center gap-2">
+                  <Icon className={cn("size-4 shrink-0", fundo ? "text-ouro" : "text-azul")} aria-hidden />
+                  {texto}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+
+      {/* ═════════════ FAIXA DE SOFTWARE ═════════════ */}
+      {software.visivel && faixa.length > 0 ? (
+        <section aria-label={software.titulo} className="overflow-hidden bg-noite py-6 text-white sm:py-8">
+          <h2 className="sr-only">{software.titulo}</h2>
+          {/* Duas cópias seguidas: a animação desloca 50% e recomeça sem salto. */}
+          <div className="flex w-max animate-faixa">
+            {[0, 1].map((copia) => (
+              <ul key={copia} aria-hidden={copia === 1} className="flex shrink-0 items-center">
+                <li className="flex items-center px-6 font-[family-name:var(--font-display)] text-[clamp(1.4rem,1rem+1.8vw,2.6rem)] font-semibold tracking-tight whitespace-nowrap text-ouro">
+                  {software.titulo}
+                </li>
+                {faixa.map((t, i) => (
+                  <li key={`${t}-${i}`} className="flex items-center whitespace-nowrap">
+                    <span aria-hidden className="text-[clamp(1rem,0.8rem+1vw,1.6rem)] text-ouro">
+                      ✦
+                    </span>
+                    <span
+                      className={cn(
+                        "px-6 font-[family-name:var(--font-display)] text-[clamp(1.4rem,1rem+1.8vw,2.6rem)] font-semibold tracking-tight",
+                        i < software.marcas.length ? "text-white" : "text-white/55",
+                      )}
+                    >
+                      {t}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
         </section>
       ) : null}
 
-      {/* ───────────── O QUE FAZEMOS ───────────── */}
-      <section aria-labelledby="areas" className="mx-auto max-w-7xl px-4 py-24">
-        <div data-surgir className="flex flex-wrap items-end justify-between gap-6">
-          <div className="max-w-2xl">
-            <Sobretitulo>O que fazemos</Sobretitulo>
-            <h2 id="areas" className="mt-4 text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">
-              {inicio.areasTitulo}
-            </h2>
+      {/* ═════════════ O QUE FAZEMOS ═════════════ */}
+      <section aria-labelledby="areas" className="secao">
+        <div className="contentor">
+          <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+            <div data-surgir className="lg:col-span-7">
+              <Etiqueta>O que fazemos</Etiqueta>
+              <h2 id="areas" className="mt-5 texto-titulo text-balance">
+                {inicio.areasTitulo}
+              </h2>
+            </div>
+            <div data-surgir style={atraso(1)} className="lg:col-span-4 lg:col-start-9">
+              <p className="texto-lead text-tinta-suave">
+                Contabilidade, impostos, legalização, gestão e formação — tratados por quem conhece as empresas do Uíge.
+              </p>
+              <Link href="/servicos" className="group mt-5 inline-flex items-center gap-2 font-semibold text-azul">
+                Ver todos os serviços
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
+              </Link>
+            </div>
           </div>
-          <Link
-            href="/servicos"
-            className="group inline-flex items-center gap-1 font-semibold text-brand-blue hover:underline"
+
+          <ul
+            className={cn(
+              "mt-[clamp(2.5rem,2rem+3vw,4.5rem)] grid gap-4 sm:grid-cols-2",
+              inicio.areas.length > 4 ? "lg:grid-cols-3" : "lg:grid-cols-4",
+            )}
           >
-            Ver os serviços
-            <ArrowUpRight
-              className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              aria-hidden
-            />
-          </Link>
+            {inicio.areas.map(({ titulo, itens }, i) => {
+              const Icon = ICONES_AREAS[i % ICONES_AREAS.length]!;
+              return (
+                <li
+                  key={titulo}
+                  data-surgir
+                  style={atraso(i)}
+                  className="group relative flex flex-col rounded-[2rem] border border-linha bg-card p-7 transition-colors duration-500 hover:border-azul hover:bg-azul hover:text-white lg:min-h-[22rem]"
+                >
+                  <div className="flex items-start justify-between">
+                    <span className="flex size-14 items-center justify-center rounded-2xl bg-azul-claro text-azul transition-colors duration-500 group-hover:bg-white/15 group-hover:text-white">
+                      <Icon className="size-6" aria-hidden />
+                    </span>
+                    <span className="font-[family-name:var(--font-display)] text-lg font-semibold text-tinta/25 transition-colors duration-500 group-hover:text-white/50">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                  </div>
+                  <h3 className="mt-auto pt-8 texto-subtitulo lg:pt-10">{titulo}</h3>
+                  <ul className="mt-4 space-y-2 text-sm">
+                    {itens.map((item) => (
+                      <li key={item} className="flex gap-2">
+                        <Check
+                          className="mt-0.5 size-4 shrink-0 text-azul transition-colors duration-500 group-hover:text-ouro"
+                          aria-hidden
+                        />
+                        <span className="text-tinta-suave transition-colors duration-500 group-hover:text-white/85">
+                          {item}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              );
+            })}
+          </ul>
         </div>
-        <ul
-          className={cn(
-            "mt-12 grid gap-4 md:grid-cols-2",
-            inicio.areas.length > 4 ? "lg:grid-cols-3" : "lg:grid-cols-4",
-          )}
-        >
-          {inicio.areas.map(({ titulo, itens }, i) => {
-            const Icon = ICONES_AREAS[i % ICONES_AREAS.length]!;
-            const destaque = i === 0;
-            return (
-              <li
-                key={titulo}
-                data-surgir
-                style={{ "--atraso": i } as React.CSSProperties}
-                className={cn(
-                  "group relative rounded-3xl p-7 transition-[translate,box-shadow,border-color] duration-300 hover:-translate-y-1.5",
-                  destaque
-                    ? "bg-navy text-navy-foreground hover:shadow-2xl"
-                    : "border bg-card hover:border-foreground/30 hover:shadow-xl",
-                )}
-              >
-                <div className="flex items-start justify-between">
-                  <span
-                    className={cn(
-                      "inline-flex size-12 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:-rotate-6",
-                      destaque ? "bg-primary text-primary-foreground" : "bg-brand-blue-soft text-brand-blue",
-                    )}
-                  >
-                    <Icon className="size-5" aria-hidden />
-                  </span>
-                  <span
-                    aria-hidden
-                    className={cn("text-sm font-bold tabular-nums", destaque ? "text-white/40" : "text-foreground/25")}
-                  >
+      </section>
+
+      {/* ═════════════ COMO FUNCIONA ═════════════ */}
+      <section aria-labelledby="como" className="bg-papel-2 secao">
+        <div className="contentor">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div data-surgir className="max-w-2xl">
+              <Etiqueta>Como funciona</Etiqueta>
+              <h2 id="como" className="mt-5 texto-titulo text-balance">
+                {inicio.passosTitulo}
+              </h2>
+            </div>
+            <div data-surgir style={atraso(1)}>
+              <BotaoPrincipal href="/registar">Criar conta gratuita</BotaoPrincipal>
+            </div>
+          </div>
+
+          <div className="relative mt-[clamp(3rem,2rem+4vw,5.5rem)]">
+            {/* Linha que se desenha da esquerda para a direita ao entrar no ecrã. */}
+            <div
+              data-surgir="linha"
+              aria-hidden
+              className="absolute top-7 right-0 left-0 hidden h-0.5 bg-tinta/15 lg:block"
+            />
+            <ol className="relative grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8">
+              {PASSOS.map(({ icon: Icon, titulo, texto }, i) => (
+                <li key={titulo} data-surgir style={atraso(i + 1)}>
+                  <span className="flex size-14 items-center justify-center rounded-full bg-tinta font-[family-name:var(--font-display)] text-lg font-bold text-papel ring-8 ring-papel-2">
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                </div>
-                <h3 className="mt-8 text-xl font-bold">{titulo}</h3>
-                <ul className="mt-4 space-y-2.5 text-sm">
-                  {itens.map((item) => (
-                    <li key={item} className="flex gap-2">
-                      <Check
-                        className={cn("mt-0.5 size-4 shrink-0", destaque ? "text-primary" : "text-brand-blue")}
-                        aria-hidden
-                      />
-                      <span className={destaque ? "text-white/85" : "text-muted-foreground"}>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      {/* ───────────── COMO FUNCIONA ───────────── */}
-      <section aria-labelledby="como" className="border-y bg-muted/50">
-        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-24 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
-          {/* Em ecrãs grandes o título fica fixo enquanto os passos passam. */}
-          <div className="lg:sticky lg:top-32 lg:self-start" data-surgir="esquerda">
-            <Sobretitulo>Como funciona</Sobretitulo>
-            <h2 id="como" className="mt-4 text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">
-              {inicio.passosTitulo}
-            </h2>
-            <p className="mt-5 max-w-md text-lg text-muted-foreground">
-              Do primeiro contacto à entrega, tudo fica registado na sua área de cliente.
-            </p>
-            <Button asChild size="lg" className="mt-8 rounded-full px-7">
-              <Link href="/registar">Criar conta gratuita</Link>
-            </Button>
-          </div>
-          <ol>
-            {PASSOS.map(({ icon: Icon, titulo, texto }, i) => (
-              <li
-                key={titulo}
-                data-surgir
-                className="group grid grid-cols-[auto_1fr] gap-6 border-t border-foreground/10 py-8 first:border-t-0 first:pt-0 sm:gap-10"
-              >
-                <span className="text-5xl leading-none font-extrabold text-primary tabular-nums transition-transform duration-300 group-hover:-translate-y-1 sm:text-7xl">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div className="pt-1">
-                  <h3 className="flex items-center gap-2 text-xl font-bold">
-                    <Icon className="size-5 text-brand-blue" aria-hidden /> {titulo}
+                  <h3 className="mt-7 flex items-center gap-2 texto-subtitulo">
+                    <Icon className="size-5 text-azul" aria-hidden /> {titulo}
                   </h3>
-                  <p className="mt-2 text-muted-foreground">{texto}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+                  <p className="mt-2 text-tinta-suave">{texto}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
       </section>
 
-      {/* ───────────── SERVIÇOS (carrossel de cartões) ───────────── */}
+      {/* ═════════════ SERVIÇOS ═════════════ */}
       {servicos.length > 0 ? (
-        <section aria-labelledby="marcar" className="mx-auto max-w-7xl px-4 py-24">
-          <div data-surgir className="flex flex-wrap items-end justify-between gap-6">
-            <div className="max-w-xl">
-              <Sobretitulo>Marque já</Sobretitulo>
-              <h2 id="marcar" className="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl">
+        <section aria-labelledby="marcar" className="overflow-hidden secao">
+          <div className="contentor">
+            <div data-surgir className="max-w-2xl">
+              <Etiqueta>Marque já</Etiqueta>
+              <h2 id="marcar" className="mt-5 texto-titulo text-balance">
                 Serviços com marcação online
               </h2>
             </div>
-            <Link
-              href="/servicos"
-              className="group inline-flex items-center gap-1 font-semibold text-brand-blue hover:underline"
-            >
-              Ver todos
-              <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
-            </Link>
-          </div>
-          <div data-surgir className="mt-12">
-            <Carrossel
-              rotulo="Serviços com marcação online"
-              slideClassName="basis-[85%] sm:basis-1/2 lg:basis-1/3"
-              automatico={6000}
-            >
-              {servicos.map((s, i) => (
-                <Link
-                  key={s.id}
-                  href={`/servicos/${s.slug}`}
-                  className={cn(
-                    "group flex h-full min-h-64 flex-col rounded-3xl p-7 transition-colors duration-300",
-                    i % 3 === 0
-                      ? "bg-brand-blue-surface text-white hover:bg-navy"
-                      : "border bg-card hover:border-foreground/30",
-                  )}
-                >
-                  <span className="flex items-start justify-between gap-3">
-                    <span className="text-xl font-bold">{s.nome}</span>
-                    <span
-                      className={cn(
-                        "flex size-10 shrink-0 items-center justify-center rounded-full transition-transform duration-300 group-hover:rotate-45",
-                        i % 3 === 0 ? "bg-white text-navy" : "bg-primary text-primary-foreground",
-                      )}
-                    >
-                      <ArrowUpRight className="size-4" aria-hidden />
-                    </span>
-                  </span>
-                  <span
-                    className={cn("mt-3 line-clamp-3 text-sm", i % 3 === 0 ? "text-white/80" : "text-muted-foreground")}
+            <div data-surgir style={atraso(1)} className="mt-[clamp(2.5rem,2rem+3vw,4rem)]">
+              <Carrossel
+                rotulo="Serviços com marcação online"
+                slideClassName="basis-[86%] sm:basis-1/2 lg:basis-1/3"
+                automatico={5500}
+              >
+                {servicos.map((s) => (
+                  <Link
+                    key={s.id}
+                    href={`/servicos/${s.slug}`}
+                    className="group flex h-full min-h-[19rem] flex-col rounded-[2rem] border border-linha bg-card p-7 transition-colors duration-500 hover:border-tinta hover:bg-tinta hover:text-papel"
                   >
-                    {s.descricao}
-                  </span>
-                  <span className="mt-auto flex items-center gap-4 pt-6 text-sm">
-                    <span>
-                      desde <strong className="text-base">{formatKz(s.precoReferencia)}</strong>
+                    <span className="flex items-start justify-between gap-4">
+                      <span className="texto-subtitulo">{s.nome}</span>
+                      <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-ouro text-ouro-tinta transition-transform duration-500 group-hover:rotate-45">
+                        <ArrowUpRight className="size-5" aria-hidden />
+                      </span>
                     </span>
-                    <span
-                      className={cn(
-                        "inline-flex items-center gap-1",
-                        i % 3 === 0 ? "text-white/75" : "text-muted-foreground",
-                      )}
-                    >
-                      <Clock className="size-3.5" aria-hidden /> {s.duracaoMin} min
+                    <span className="mt-4 line-clamp-3 text-sm text-tinta-suave transition-colors duration-500 group-hover:text-papel/75">
+                      {s.descricao}
                     </span>
-                  </span>
-                </Link>
-              ))}
-            </Carrossel>
+                    <span className="mt-auto flex items-end justify-between gap-4 border-t border-linha pt-5 transition-colors duration-500 group-hover:border-papel/20">
+                      <span>
+                        <span className="block text-xs text-tinta-suave group-hover:text-papel/60">desde</span>
+                        <span className="font-[family-name:var(--font-display)] text-2xl font-bold">
+                          {formatKz(s.precoReferencia)}
+                        </span>
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-sm text-tinta-suave group-hover:text-papel/70">
+                        <Clock className="size-4" aria-hidden /> {s.duracaoMin} min
+                      </span>
+                    </span>
+                  </Link>
+                ))}
+              </Carrossel>
+            </div>
           </div>
         </section>
       ) : null}
 
-      {/* ───────────── ACADEMIA ───────────── */}
+      {/* ═════════════ ACADEMIA ═════════════ */}
       {academia.visivel ? (
-        <section aria-labelledby="academia" className="bg-navy text-navy-foreground">
-          <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 py-24 lg:grid-cols-2">
+        <section aria-labelledby="academia" className="overflow-hidden bg-azul secao text-white dark:bg-azul-claro">
+          <div className="contentor grid items-center gap-[clamp(2.5rem,2rem+3vw,5rem)] lg:grid-cols-2">
             <div data-surgir="esquerda">
-              <Sobretitulo claro>{academia.nome}</Sobretitulo>
-              <h2 id="academia" className="mt-4 text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">
+              <Etiqueta claro>{academia.nome}</Etiqueta>
+              <h2 id="academia" className="mt-5 texto-titulo text-balance">
                 {academia.titulo}
               </h2>
-              <p className="mt-5 max-w-lg text-lg whitespace-pre-line text-white/80">{academia.descricao}</p>
+              <p className="mt-5 max-w-lg texto-lead whitespace-pre-line text-white/80">{academia.descricao}</p>
 
-              <div className="mt-10 rounded-3xl bg-white p-7 text-foreground dark:bg-card">
+              <div className="mt-10 rounded-[2rem] bg-white p-7 text-[#0e1726] sm:p-8">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     {academia.etiquetaCurso ? (
-                      <p className="mb-3 inline-flex rounded-full bg-primary px-2.5 py-0.5 text-xs font-bold text-primary-foreground">
+                      <p className="mb-3 inline-flex rounded-full bg-ouro px-3 py-1 text-xs font-bold text-ouro-tinta">
                         {academia.etiquetaCurso}
                       </p>
                     ) : null}
-                    <h3 className="text-2xl font-bold">{academia.curso}</h3>
-                    {academia.cursoSubtitulo ? (
-                      <p className="text-muted-foreground">{academia.cursoSubtitulo}</p>
-                    ) : null}
+                    <h3 className="texto-subtitulo">{academia.curso}</h3>
+                    {academia.cursoSubtitulo ? <p className="text-[#4b5567]">{academia.cursoSubtitulo}</p> : null}
                   </div>
                   <div className="sm:text-right">
-                    <p className="text-3xl font-extrabold text-brand-blue">{formatKz(academia.preco)}</p>
-                    {academia.duracao ? <p className="text-sm text-muted-foreground">{academia.duracao}</p> : null}
+                    <p className="font-[family-name:var(--font-display)] text-4xl font-bold tracking-tight text-[#0737b2]">
+                      {formatKz(academia.preco)}
+                    </p>
+                    {academia.duracao ? <p className="text-sm text-[#4b5567]">{academia.duracao}</p> : null}
                   </div>
                 </div>
                 <ul className="mt-6 flex flex-wrap gap-2 text-sm">
                   {academia.beneficios.map((v) => (
-                    <li key={v} className="inline-flex items-center gap-1.5 rounded-full bg-brand-blue-soft px-3 py-1">
-                      <Check className="size-3.5 text-brand-blue" aria-hidden /> {v}
+                    <li key={v} className="inline-flex items-center gap-1.5 rounded-full bg-[#e4eafb] px-3 py-1">
+                      <Check className="size-3.5 text-[#0737b2]" aria-hidden /> {v}
                     </li>
                   ))}
                 </ul>
-                <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-                  <Button asChild className="rounded-full">
-                    <a href={whatsappHref(academiaWhatsapp)} target="_blank" rel="noopener">
-                      <MessageCircle aria-hidden /> Inscrever-me pelo WhatsApp
-                      <span className="sr-only">(abre numa nova janela)</span>
-                    </a>
-                  </Button>
+                <div className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center">
+                  <a
+                    href={whatsappHref(academiaWhatsapp)}
+                    target="_blank"
+                    rel="noopener"
+                    className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#0e1726] px-6 font-semibold text-white transition-colors hover:bg-[#0737b2]"
+                  >
+                    <MessageCircle className="size-4" aria-hidden /> Inscrever-me
+                    <span className="sr-only">pelo WhatsApp (abre numa nova janela)</span>
+                  </a>
                   {academia.telefones[0] ? (
                     <a
                       href={telHref(academia.telefones[0])}
-                      className="inline-flex items-center justify-center gap-2 text-sm hover:underline"
+                      className="inline-flex items-center gap-2 text-sm hover:underline"
                     >
                       <Phone className="size-4" aria-hidden /> {academia.telefones.join(" · ")}
                     </a>
@@ -535,16 +565,16 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <div data-surgir="direita" className="mx-auto w-full max-w-lg">
+            <div data-surgir="direita" className="mx-auto w-full max-w-xl">
               <Carrossel rotulo={`Cartazes da ${academia.nome}`} automatico={4500} escuro>
                 {imagensTopo.slice(1).map((img, i) => (
-                  <div key={i} className="overflow-hidden rounded-3xl bg-white/5">
+                  <div key={i} className="overflow-hidden rounded-[2rem] bg-white/10">
                     <SiteImage
                       imagemId={img.id}
                       dimensoes={dimensoes}
                       origem={img.origem}
                       alt={img.alt}
-                      sizes="(min-width: 1024px) 512px, 100vw"
+                      sizes="(min-width: 1024px) 576px, 100vw"
                       className="aspect-square h-auto w-full object-cover"
                     />
                   </div>
@@ -555,124 +585,127 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      {/* ───────────── EQUIPA (carrossel de cartões) ───────────── */}
+      {/* ═════════════ EQUIPA ═════════════ */}
       {equipa.length > 0 ? (
-        <section aria-labelledby="equipa" className="mx-auto max-w-7xl px-4 py-24">
-          <div data-surgir className="flex flex-wrap items-end justify-between gap-6">
-            <div className="max-w-xl">
-              <Sobretitulo>A equipa</Sobretitulo>
-              <h2 id="equipa" className="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl">
-                Quem trata do seu processo
-              </h2>
+        <section aria-labelledby="equipa" className="overflow-hidden secao">
+          <div className="contentor">
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <div data-surgir className="max-w-2xl">
+                <Etiqueta>A equipa</Etiqueta>
+                <h2 id="equipa" className="mt-5 texto-titulo text-balance">
+                  Quem trata do seu processo
+                </h2>
+              </div>
+              <Link data-surgir href="/equipa" className="group inline-flex items-center gap-2 font-semibold text-azul">
+                Conhecer a equipa
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
+              </Link>
             </div>
-            <Link
-              href="/equipa"
-              className="group inline-flex items-center gap-1 font-semibold text-brand-blue hover:underline"
-            >
-              Conhecer a equipa
-              <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
-            </Link>
-          </div>
-          <div data-surgir className="mt-12">
-            <Carrossel rotulo="Equipa" slideClassName="basis-[75%] sm:basis-1/2 lg:basis-1/4" loop={equipa.length > 4}>
-              {equipa.map((m, i) => (
-                <article key={m.id} className="group">
-                  <div
-                    className={cn(
-                      "relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-3xl",
-                      i % 2 === 0 ? "bg-navy text-navy-foreground" : "bg-primary text-primary-foreground",
-                    )}
-                  >
-                    {m.fotoId ? (
-                      <Image
-                        src={mediaUrl(m.fotoId)}
-                        alt={`Fotografia de ${m.nome}`}
-                        fill
-                        sizes="(min-width: 1024px) 300px, 75vw"
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                    ) : (
-                      <span aria-hidden className="text-6xl font-extrabold tracking-tight">
-                        {initials(m.nome)}
-                      </span>
-                    )}
-                  </div>
-                  <h3 className="mt-4 text-lg font-bold">{m.nome}</h3>
-                  <p className="text-sm text-brand-blue">{m.especialidade}</p>
-                </article>
-              ))}
-            </Carrossel>
+            <div data-surgir style={atraso(1)} className="mt-[clamp(2.5rem,2rem+3vw,4rem)]">
+              <Carrossel
+                rotulo="Equipa"
+                slideClassName="basis-[72%] sm:basis-1/2 lg:basis-1/4"
+                loop={equipa.length > 4}
+              >
+                {equipa.map((m, i) => (
+                  <article key={m.id} className="group">
+                    <div
+                      className={cn(
+                        "relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[2rem]",
+                        ["bg-noite text-white", "bg-ouro text-ouro-tinta", "bg-azul text-white"][i % 3],
+                      )}
+                    >
+                      {m.fotoId ? (
+                        <Image
+                          src={mediaUrl(m.fotoId)}
+                          alt={`Fotografia de ${m.nome}`}
+                          fill
+                          sizes="(min-width: 1024px) 300px, 72vw"
+                          className="object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                      ) : (
+                        <span
+                          aria-hidden
+                          className="font-[family-name:var(--font-display)] text-7xl font-bold tracking-tight transition-transform duration-700 group-hover:scale-110"
+                        >
+                          {initials(m.nome)}
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="mt-5 texto-subtitulo">{m.nome}</h3>
+                    <p className="mt-1 text-sm text-azul">{m.especialidade}</p>
+                  </article>
+                ))}
+              </Carrossel>
+            </div>
           </div>
         </section>
       ) : null}
 
-      {/* ───────────── VAMOS CONVERSAR ───────────── */}
-      <section aria-labelledby="visite" className="mx-auto max-w-7xl px-4 pb-24">
-        <div
-          data-surgir="escala"
-          className="grid overflow-hidden rounded-[2rem] bg-primary text-primary-foreground lg:grid-cols-[1.3fr_1fr]"
-        >
-          <div className="p-8 sm:p-14">
-            <h2 id="visite" className="text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">
-              Vamos conversar sobre o seu negócio?
+      {/* ═════════════ VISITE-NOS ═════════════ */}
+      <section aria-labelledby="visite" className="border-t border-linha secao">
+        <div className="contentor grid gap-[clamp(2rem,1.5rem+3vw,4rem)] lg:grid-cols-12">
+          <div data-surgir className="lg:col-span-5">
+            <Etiqueta>Visite-nos</Etiqueta>
+            <h2 id="visite" className="mt-5 texto-titulo text-balance">
+              No centro do Uíge.
             </h2>
-            <p className="mt-5 max-w-lg text-lg opacity-85">
-              Marque a primeira reunião online ou visite-nos no centro da cidade. Respondemos em até um dia útil.
+            <p className="mt-5 texto-lead text-tinta-suave">
+              Marque a primeira reunião online ou passe pelo escritório. Respondemos em até um dia útil.
             </p>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Button
-                size="lg"
-                asChild
-                className="group h-13 rounded-full bg-navy px-7 text-navy-foreground hover:bg-navy/90"
-              >
-                <Link href="/cliente/marcar">
-                  Marcar reunião
-                  <ArrowRight className="transition-transform group-hover:translate-x-1" aria-hidden />
-                </Link>
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                asChild
-                className="h-13 rounded-full border-primary-foreground/30 bg-transparent px-7 text-primary-foreground hover:bg-primary-foreground hover:text-primary dark:bg-transparent"
-              >
-                <Link href="/contactos">Enviar mensagem</Link>
-              </Button>
-            </div>
           </div>
-          <address className="flex flex-col justify-center gap-6 bg-navy p-8 text-navy-foreground not-italic sm:p-14">
-            <p className="flex gap-3">
-              <MapPin className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
-              <span>
-                <strong className="block">{c.morada}</strong>
-                {c.referencia ? <span className="text-white/75">{c.referencia}</span> : null}
-                {c.mapaUrl ? (
-                  <a
-                    href={c.mapaUrl}
-                    target="_blank"
-                    rel="noopener"
-                    className="mt-1 block text-sm font-medium text-primary hover:underline"
-                  >
-                    Abrir no mapa<span className="sr-only"> (abre numa nova janela)</span>
-                  </a>
-                ) : null}
-              </span>
-            </p>
-            <p className="flex gap-3">
-              <Phone className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
-              <span className="flex flex-col">
+          <ul className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
+            <li data-surgir style={atraso(0)} className="rounded-[2rem] border border-linha bg-card p-7">
+              <MapPin className="size-6 text-azul" aria-hidden />
+              <p className="mt-6 font-semibold">{c.morada}</p>
+              {c.referencia ? <p className="text-sm text-tinta-suave">{c.referencia}</p> : null}
+              {c.mapaUrl ? (
+                <a
+                  href={c.mapaUrl}
+                  target="_blank"
+                  rel="noopener"
+                  className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-azul hover:underline"
+                >
+                  Abrir no mapa <ArrowUpRight className="size-4" aria-hidden />
+                  <span className="sr-only">(abre numa nova janela)</span>
+                </a>
+              ) : null}
+            </li>
+            <li data-surgir style={atraso(1)} className="rounded-[2rem] border border-linha bg-card p-7">
+              <Phone className="size-6 text-azul" aria-hidden />
+              <div className="mt-6 flex flex-col">
                 {c.telefones.map((t) => (
-                  <a key={t} href={telHref(t)} className="font-medium hover:underline">
+                  <a key={t} href={telHref(t)} className="font-semibold hover:text-azul">
                     {t}
                   </a>
                 ))}
-              </span>
-            </p>
-            <p className="flex gap-3">
-              <Clock className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
-              <span>{c.horario}</span>
-            </p>
-          </address>
+              </div>
+              <p className="text-sm text-tinta-suave">{c.email}</p>
+            </li>
+            <li data-surgir style={atraso(2)} className="rounded-[2rem] border border-linha bg-card p-7">
+              <Clock className="size-6 text-azul" aria-hidden />
+              <p className="mt-6 font-semibold">{c.horario}</p>
+              <p className="text-sm text-tinta-suave">Presencial ou por videochamada</p>
+            </li>
+            <li data-surgir style={atraso(3)}>
+              <a
+                href={whatsappHref(c.whatsapp)}
+                target="_blank"
+                rel="noopener"
+                className="group flex h-full flex-col justify-between rounded-[2rem] bg-ouro p-7 text-ouro-tinta"
+              >
+                <MessageCircle className="size-6" aria-hidden />
+                <span className="mt-6 flex items-end justify-between gap-4">
+                  <span className="texto-subtitulo">Fale connosco no WhatsApp</span>
+                  <ArrowUpRight
+                    className="size-6 shrink-0 transition-transform duration-300 group-hover:rotate-45"
+                    aria-hidden
+                  />
+                </span>
+                <span className="sr-only">(abre numa nova janela)</span>
+              </a>
+            </li>
+          </ul>
         </div>
       </section>
     </>

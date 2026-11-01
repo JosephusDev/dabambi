@@ -15,6 +15,18 @@
  */
 
 @theme inline {
+  /* Site público (ver bloco ".site" mais abaixo). */
+  --color-papel: var(--papel);
+  --color-papel-2: var(--papel-2);
+  --color-tinta: var(--tinta);
+  --color-tinta-suave: var(--tinta-suave);
+  --color-azul: var(--azul);
+  --color-azul-claro: var(--azul-claro);
+  --color-ouro: var(--ouro);
+  --color-ouro-tinta: var(--ouro-tinta);
+  --color-noite: var(--noite);
+  --color-linha: var(--linha);
+  --font-display: var(--font-display);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
@@ -186,74 +198,224 @@
   --sidebar-ring: oklch(0.733 0.15 73.8);
 }
 
-/* ───────────── Movimento do site público ─────────────
- * Tudo em CSS (leve em redes lentas). O componente <Surgir> (motion.tsx) só marca os
- * elementos abaixo da dobra; sem JavaScript o conteúdo aparece normalmente.
- * Quem pede "reduzir movimento" no sistema vê tudo estático (regra no fim do ficheiro). */
+/* ═════════════════════════ SITE PÚBLICO ═════════════════════════
+ * Paleta própria, aplicada só dentro de <div class="site"> (layout público); a área de gestão
+ * mantém os tokens acima. Sem gradientes: cor sólida, tipografia e fotografias.
+ *   papel  #F6F4EF fundo quente · tinta #0E1726 texto (16,9:1 sobre o papel)
+ *   azul   #0737B2 acção (8,6:1 sobre o papel; texto branco 9,5:1)
+ *   ouro   #F5A623 destaque (com texto --ouro-tinta 10,4:1) · noite #0A1633 secções escuras */
+:root {
+  --papel: #f6f4ef;
+  --papel-2: #ebe7dd;
+  --tinta: #0e1726;
+  --tinta-suave: #4b5567;
+  --azul: #0737b2;
+  --azul-claro: #e4eafb;
+  --ouro: #f5a623;
+  --ouro-tinta: #1a1203;
+  --noite: #0a1633;
+  --linha: #dcd6c8;
+}
+.dark {
+  --papel: #0b1220;
+  --papel-2: #131c30;
+  --tinta: #eef1f7;
+  --tinta-suave: #a7b1c4;
+  --azul: #86a5ff;
+  --azul-claro: #17234a;
+  --noite: #060d1f;
+  --linha: #263049;
+}
+/* Os componentes shadcn (botões, campos, cartões) herdam a paleta do site. */
+.site {
+  --background: var(--papel);
+  --foreground: var(--tinta);
+  --card: #ffffff;
+  --card-foreground: var(--tinta);
+  --muted: var(--papel-2);
+  --muted-foreground: var(--tinta-suave);
+  --border: var(--linha);
+  --input: var(--linha);
+  --primary: #0737b2;
+  --primary-foreground: #ffffff;
+  --ring: #0737b2;
+  --accent: var(--azul-claro);
+  --accent-foreground: var(--tinta);
+  background: var(--papel);
+  color: var(--tinta);
+}
+.dark .site {
+  --card: #111a2c;
+  --primary: #86a5ff;
+  --primary-foreground: #0a1633;
+  --ring: #86a5ff;
+}
 
-/* Aparecer ao rolar: [data-surgir] + data-oculto até entrar no ecrã. */
+/* Contentor e ritmo vertical fluidos (margens que acompanham o ecrã). */
+@utility contentor {
+  width: min(100% - 2 * clamp(1.25rem, 4vw, 3rem), 80rem);
+  margin-inline: auto;
+}
+@utility secao {
+  padding-block: clamp(4.5rem, 3rem + 7vw, 9rem);
+}
+
+/* Escala tipográfica fluida (clamp = mínimo no telemóvel, máximo em ecrãs grandes). */
+@utility texto-display {
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 1.4rem + 5.6vw, 6.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  font-weight: 700;
+}
+@utility texto-titulo {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.25rem + 3.2vw, 4rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+}
+@utility texto-subtitulo {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+@utility texto-lead {
+  font-size: clamp(1.05rem, 0.97rem + 0.4vw, 1.3rem);
+  line-height: 1.6;
+}
+@utility texto-etiqueta {
+  font-size: clamp(0.72rem, 0.68rem + 0.15vw, 0.82rem);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* ───────────── Movimento ─────────────
+ * O componente <Surgir> (motion.tsx) marca com data-oculto os elementos ABAIXO do ecrã e
+ * retira a marca quando entram. Sem JavaScript nada fica escondido. */
 [data-surgir] {
   transition:
-    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    translate 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    scale 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: calc(var(--atraso, 0) * 90ms);
+    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    translate 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    scale 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    clip-path 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--atraso, 0) * 110ms);
 }
 [data-surgir][data-oculto] {
   opacity: 0;
-  translate: 0 2rem;
+  translate: 0 3rem;
 }
 [data-surgir="esquerda"][data-oculto] {
-  translate: -2.5rem 0;
+  translate: -3.5rem 0;
 }
 [data-surgir="direita"][data-oculto] {
-  translate: 2.5rem 0;
+  translate: 3.5rem 0;
 }
 [data-surgir="escala"][data-oculto] {
+  translate: 0 2rem;
+  scale: 0.9;
+}
+/* Linha que se desenha da esquerda para a direita. */
+[data-surgir="linha"] {
+  transform-origin: left;
+  transition-duration: 1.6s;
+}
+[data-surgir="linha"][data-oculto] {
+  opacity: 1;
   translate: 0 0;
-  scale: 0.94;
+  scale: 0 1;
+}
+/* Imagem que se revela de baixo para cima, como uma cortina. */
+[data-surgir="cortina"] {
+  clip-path: inset(0 0 0 0 round 2rem);
+}
+[data-surgir="cortina"][data-oculto] {
+  opacity: 1;
+  translate: 0 0;
+  clip-path: inset(100% 0 0 0 round 2rem);
 }
 
-/* Entrada do topo da página ao carregar. */
+/* Entrada ao carregar (topo das páginas). Palavras do título sobem uma a uma. */
 @keyframes entrar {
   from {
     opacity: 0;
-    translate: 0 1.25rem;
+    translate: 0 1.5rem;
   }
 }
 @utility animate-entrar {
-  animation: entrar 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--atraso, 0) * 110ms);
+  animation: entrar 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--atraso, 0) * 90ms);
+}
+@keyframes palavra {
+  from {
+    translate: 0 105%;
+  }
+}
+@utility animate-palavra {
+  display: inline-block;
+  animation: palavra 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--atraso, 0) * 70ms + 100ms);
+}
+@keyframes cortina-entrar {
+  from {
+    clip-path: inset(100% 0 0 0 round 2rem);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 2rem);
+  }
+}
+@utility animate-cortina {
+  animation: cortina-entrar 1.3s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
+}
+@keyframes sublinhar {
+  from {
+    scale: 0 1;
+  }
+}
+@utility animate-sublinhar {
+  transform-origin: left;
+  animation: sublinhar 0.8s cubic-bezier(0.16, 1, 0.3, 1) 1s both;
 }
 
 /* Flutuar devagar (cartões sobre a imagem do topo). */
 @keyframes flutuar {
   50% {
-    translate: 0 -8px;
+    translate: 0 -10px;
   }
 }
 @utility animate-flutuar {
-  animation: flutuar 6s ease-in-out infinite;
+  animation: flutuar 5s ease-in-out infinite;
 }
 
-/* Faixa em movimento contínuo (software). Duas cópias da lista; pausa ao passar o rato. */
+/* Faixa em movimento contínuo. Duas cópias da lista; pausa ao passar o rato. */
 @keyframes faixa {
   to {
     translate: -50% 0;
   }
 }
 @utility animate-faixa {
-  animation: faixa 40s linear infinite;
+  animation: faixa 45s linear infinite;
   &:hover {
     animation-play-state: paused;
   }
 }
 
-/* Cabeçalho: ganha sombra quando a página já rolou (atributo posto pelo <CabecalhoRolagem>). */
+/* Cabeçalho: transparente no topo; com fundo, sombra e mais baixo depois de rolar. */
+.cabecalho-site {
+  transition:
+    background-color 0.35s,
+    box-shadow 0.35s,
+    height 0.35s;
+}
 html[data-rolado] .cabecalho-site {
+  background-color: color-mix(in oklch, var(--papel) 92%, transparent);
   box-shadow:
-    0 1px 0 var(--border),
-    0 8px 24px -16px color-mix(in oklch, var(--foreground) 25%, transparent);
+    0 1px 0 var(--linha),
+    0 12px 32px -20px rgb(14 23 38 / 0.35);
+  backdrop-filter: blur(12px);
 }
 
 @layer base {
@@ -270,7 +432,8 @@ html[data-rolado] .cabecalho-site {
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;
   }
-  /* Respeita quem pede menos animação no sistema operativo. */
+  /* Respeita quem pede menos animação no sistema: sem deslocações nem movimento contínuo,
+     só desvanecimentos curtos (seguros para quem tem sensibilidade ao movimento). */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -278,11 +441,13 @@ html[data-rolado] .cabecalho-site {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
-    [data-surgir][data-oculto] {
-      opacity: 1;
-      translate: none;
-      scale: none;
+    [data-surgir] {
+      transition: opacity 0.6s ease !important;
+      translate: none !important;
+      scale: none !important;
+      clip-path: none !important;
     }
   }
 }

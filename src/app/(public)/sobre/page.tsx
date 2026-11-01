@@ -18,8 +18,8 @@ export default async function SobrePage() {
     <>
       <PageHeader eyebrow="Sobre nós" title={sobre.titulo} description={sobre.descricao} />
 
-      <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 lg:grid-cols-2">
-        <div data-surgir="esquerda" className="overflow-hidden rounded-3xl">
+      <section className="contentor grid items-center gap-[clamp(2.5rem,2rem+3vw,5rem)] secao lg:grid-cols-2">
+        <div data-surgir="cortina" className="overflow-hidden rounded-[2rem] bg-azul">
           <SiteImage
             imagemId={sobre.imagem}
             dimensoes={dimensoes}
@@ -31,18 +31,18 @@ export default async function SobrePage() {
         </div>
         <div data-surgir="direita" className="space-y-8">
           <div>
-            <h2 className="text-2xl font-bold">Missão</h2>
-            <p className="mt-2 whitespace-pre-line text-muted-foreground">{sobre.missao}</p>
+            <h2 className="texto-subtitulo">Missão</h2>
+            <p className="mt-3 texto-lead whitespace-pre-line text-tinta-suave">{sobre.missao}</p>
           </div>
           <div>
-            <h2 className="text-2xl font-bold">Visão</h2>
-            <p className="mt-2 whitespace-pre-line text-muted-foreground">{sobre.visao}</p>
+            <h2 className="texto-subtitulo">Visão</h2>
+            <p className="mt-3 texto-lead whitespace-pre-line text-tinta-suave">{sobre.visao}</p>
           </div>
           {sobre.destaques.length > 0 ? (
             <ul className="grid gap-2 text-sm sm:grid-cols-2">
               {sobre.destaques.map((t) => (
                 <li key={t} className="flex items-center gap-2">
-                  <Check className="size-4 text-brand-blue" aria-hidden /> {t}
+                  <Check className="size-4 text-azul" aria-hidden /> {t}
                 </li>
               ))}
             </ul>
@@ -50,26 +50,26 @@ export default async function SobrePage() {
         </div>
       </section>
 
-      <section aria-labelledby="valores" className="bg-muted/40">
-        <div className="mx-auto max-w-7xl px-4 py-16">
-          <h2 id="valores" className="text-3xl font-bold tracking-tight">
+      <section aria-labelledby="valores" className="bg-papel-2 secao">
+        <div className="contentor">
+          <h2 id="valores" data-surgir className="texto-titulo">
             Os nossos valores
           </h2>
-          <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-[clamp(2.5rem,2rem+3vw,4rem)] grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {sobre.valores.map((v, i) => (
               <li
                 key={v.titulo}
                 data-surgir
                 style={{ "--atraso": i } as React.CSSProperties}
-                className="rounded-3xl border bg-card p-6 transition-[translate,border-color] duration-300 hover:-translate-y-1 hover:border-foreground/30"
+                className="group flex min-h-64 flex-col rounded-[2rem] border border-linha bg-card p-7 transition-colors duration-500 hover:border-azul hover:bg-azul hover:text-white"
               >
-                <span className="text-sm font-bold text-primary-foreground">
-                  <span className="inline-flex size-8 items-center justify-center rounded-full bg-primary">
-                    {i + 1}
-                  </span>
+                <span className="font-[family-name:var(--font-display)] text-5xl font-bold text-ouro">
+                  {String(i + 1).padStart(2, "0")}
                 </span>
-                <h3 className="mt-4 font-semibold">{v.titulo}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{v.texto}</p>
+                <h3 className="mt-auto pt-8 texto-subtitulo">{v.titulo}</h3>
+                <p className="mt-2 text-sm text-tinta-suave transition-colors duration-500 group-hover:text-white/85">
+                  {v.texto}
+                </p>
               </li>
             ))}
           </ul>

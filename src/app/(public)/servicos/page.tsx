@@ -22,11 +22,11 @@ export default async function ServicosPage() {
         title="Serviços com marcação online"
         description="Os preços indicados são valores de referência. Cada proposta é ajustada à dimensão e às necessidades da sua empresa."
       />
-      <div className="mx-auto max-w-6xl px-4 py-12">
+      <div className="contentor secao !pt-[clamp(2.5rem,2rem+3vw,4.5rem)]">
         {servicos.length === 0 ? (
-          <p className="text-muted-foreground">Os serviços estarão disponíveis brevemente.</p>
+          <p className="text-tinta-suave">Os serviços estarão disponíveis brevemente.</p>
         ) : (
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {servicos.map((s, i) => (
               <li key={s.id} data-surgir style={{ "--atraso": i % 3 } as React.CSSProperties}>
                 <ServiceCard {...s} />
