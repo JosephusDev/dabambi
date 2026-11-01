@@ -11,7 +11,7 @@
  * - Uma imagem em uso não pode ser apagada (o site ficaria com imagens partidas).
  */
 import { asc, desc, eq, inArray } from "drizzle-orm";
-import sharp, { type Metadata as SharpMetadata } from "sharp";
+import type { Metadata as SharpMetadata } from "sharp";
 import {
   CONTEUDO_PADRAO,
   type ConteudoSite,
@@ -72,6 +72,8 @@ export async function guardarImagem(database: DbOrTx, input: { nome: string; byt
   if (input.bytes.length === 0) throw new BusinessError("O ficheiro está vazio.");
   if (input.bytes.length > IMAGEM_MAX_BYTES) throw new BusinessError("A imagem não pode ter mais de 4 MB.");
 
+  // Importado só aqui: as páginas e os PDF que usam este módulo não precisam de carregar o sharp.
+  const { default: sharp } = await import("sharp");
   let meta: SharpMetadata;
   try {
     meta = await sharp(input.bytes).metadata();
