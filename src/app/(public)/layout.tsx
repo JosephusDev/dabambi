@@ -1,5 +1,6 @@
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { CabecalhoRolagem, Surgir } from "@/components/public/motion";
 
 export default function PublicLayout({ children }: LayoutProps<"/">) {
   return (
@@ -9,6 +10,8 @@ export default function PublicLayout({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <SiteFooter />
+      <Surgir />
+      <CabecalhoRolagem />
     </>
   );
 }

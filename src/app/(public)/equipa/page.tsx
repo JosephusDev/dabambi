@@ -29,8 +29,8 @@ export default async function EquipaPage() {
           <p className="text-muted-foreground">A equipa será apresentada brevemente.</p>
         ) : (
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {equipa.map((c) => (
-              <li key={c.id}>
+            {equipa.map((c, i) => (
+              <li key={c.id} data-surgir style={{ "--atraso": i % 3 } as React.CSSProperties}>
                 <Card className="h-full">
                   <CardHeader className="flex flex-row items-center gap-4">
                     <span className="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-navy text-xl font-semibold text-navy-foreground">

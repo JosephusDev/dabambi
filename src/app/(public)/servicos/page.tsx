@@ -27,8 +27,8 @@ export default async function ServicosPage() {
           <p className="text-muted-foreground">Os serviços estarão disponíveis brevemente.</p>
         ) : (
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {servicos.map((s) => (
-              <li key={s.id}>
+            {servicos.map((s, i) => (
+              <li key={s.id} data-surgir style={{ "--atraso": i % 3 } as React.CSSProperties}>
                 <ServiceCard {...s} />
               </li>
             ))}

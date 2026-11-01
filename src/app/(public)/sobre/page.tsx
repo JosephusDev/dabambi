@@ -19,7 +19,7 @@ export default async function SobrePage() {
       <PageHeader eyebrow="Sobre nós" title={sobre.titulo} description={sobre.descricao} />
 
       <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 lg:grid-cols-2">
-        <div className="overflow-hidden rounded-3xl border shadow-xl">
+        <div data-surgir="esquerda" className="overflow-hidden rounded-3xl">
           <SiteImage
             imagemId={sobre.imagem}
             dimensoes={dimensoes}
@@ -29,7 +29,7 @@ export default async function SobrePage() {
             className="h-auto w-full"
           />
         </div>
-        <div className="space-y-8">
+        <div data-surgir="direita" className="space-y-8">
           <div>
             <h2 className="text-2xl font-bold">Missão</h2>
             <p className="mt-2 whitespace-pre-line text-muted-foreground">{sobre.missao}</p>
@@ -57,7 +57,12 @@ export default async function SobrePage() {
           </h2>
           <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {sobre.valores.map((v, i) => (
-              <li key={v.titulo} className="rounded-3xl border bg-card p-6">
+              <li
+                key={v.titulo}
+                data-surgir
+                style={{ "--atraso": i } as React.CSSProperties}
+                className="rounded-3xl border bg-card p-6 transition-[translate,border-color] duration-300 hover:-translate-y-1 hover:border-foreground/30"
+              >
                 <span className="text-sm font-bold text-primary-foreground">
                   <span className="inline-flex size-8 items-center justify-center rounded-full bg-primary">
                     {i + 1}

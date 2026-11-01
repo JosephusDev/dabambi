@@ -45,7 +45,7 @@ export async function SiteHeader() {
         </div>
       </div>
 
-      <div className="border-b bg-background/90 backdrop-blur-md supports-[backdrop-filter]:bg-background/75">
+      <div className="cabecalho-site border-b border-transparent bg-background/95 backdrop-blur-md transition-shadow duration-300 supports-[backdrop-filter]:bg-background/80">
         <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 md:h-20">
           <Logo height={44} eager className="md:[&_img]:h-[52px] md:[&_img]:w-auto" />
           <nav aria-label="Principal" className="ml-8 hidden items-center gap-1 lg:flex">
@@ -53,9 +53,14 @@ export async function SiteHeader() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="rounded-full px-4 py-2 text-sm font-medium text-foreground/80 transition-colors hover:bg-brand-blue-soft hover:text-brand-blue"
+                className="group relative px-4 py-2 text-sm font-medium text-foreground/80 transition-colors hover:text-foreground"
               >
                 {item.label}
+                {/* Traço amarelo que cresce por baixo da ligação. */}
+                <span
+                  aria-hidden
+                  className="absolute inset-x-4 bottom-0.5 h-0.5 origin-left scale-x-0 bg-primary transition-transform duration-300 group-hover:scale-x-100"
+                />
               </Link>
             ))}
           </nav>

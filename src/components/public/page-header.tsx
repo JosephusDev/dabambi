@@ -1,9 +1,11 @@
 /**
- * Cabeçalho das páginas institucionais (mesma linguagem visual do hero da página inicial).
- * Se o administrador escolheu um papel de fundo (Gestão do site → Aparência), a imagem fica
- * por baixo de uma camada azul-escura para o texto manter o contraste (WCAG AA).
+ * Cabeçalho das páginas institucionais: tipografia grande e cor sólida, com entrada animada.
+ * Se o administrador escolheu um papel de fundo (Gestão do site → Imagens e fundos), a imagem
+ * fica por baixo de uma camada azul-escura sólida para o texto manter o contraste (WCAG AA).
  */
 import Image from "next/image";
+import type { CSSProperties } from "react";
+import { cn } from "@/lib/utils";
 import { getConteudoSite } from "@/server/site";
 import { fundoUrl } from "./site-image";
 
@@ -20,39 +22,35 @@ export async function PageHeader({
   const fundo = fundoUrl(aparencia.fundoCabecalhos, dimensoes);
 
   return (
-    <section
-      className={fundo ? "relative overflow-hidden border-b bg-navy text-white" : "relative overflow-hidden border-b"}
-    >
+    <section className={cn("relative overflow-hidden border-b", fundo ? "bg-navy text-white" : "bg-muted/50")}>
       {fundo ? (
         <>
           <Image src={fundo} alt="" fill sizes="100vw" className="object-cover" />
-          <div aria-hidden className="absolute inset-0 bg-navy/80" />
+          <div aria-hidden className="absolute inset-0 bg-navy/85" />
         </>
-      ) : (
-        <>
-          <div
-            aria-hidden
-            className="absolute inset-0 bg-dots [mask-image:linear-gradient(to_bottom,black,transparent)]"
-          />
-          <div aria-hidden className="absolute -top-32 -right-24 size-96 rounded-full bg-primary/15 blur-3xl" />
-        </>
-      )}
-      <div className="relative mx-auto max-w-7xl px-4 py-14 sm:py-20">
+      ) : null}
+      <div className="relative mx-auto max-w-7xl px-4 py-16 sm:py-24">
         {eyebrow ? (
           <p
-            className={
-              fundo
-                ? "text-sm font-semibold tracking-wide text-primary uppercase"
-                : "text-sm font-semibold tracking-wide text-brand-blue uppercase"
-            }
+            className={cn(
+              "flex animate-entrar items-center gap-3 text-xs font-semibold tracking-[0.16em] uppercase sm:text-sm",
+              fundo ? "text-primary" : "text-brand-blue",
+            )}
           >
+            <span aria-hidden className="h-0.5 w-8 bg-primary" />
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-balance sm:text-5xl">{title}</h1>
+        <h1
+          style={{ "--atraso": 1 } as CSSProperties}
+          className="mt-4 max-w-4xl animate-entrar text-4xl font-extrabold tracking-tight text-balance sm:text-6xl"
+        >
+          {title}
+        </h1>
         {description ? (
           <p
-            className={fundo ? "mt-4 max-w-2xl text-lg text-white/85" : "mt-4 max-w-2xl text-lg text-muted-foreground"}
+            style={{ "--atraso": 2 } as CSSProperties}
+            className={cn("mt-5 max-w-2xl animate-entrar text-lg", fundo ? "text-white/85" : "text-muted-foreground")}
           >
             {description}
           </p>

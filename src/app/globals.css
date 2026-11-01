@@ -186,10 +186,74 @@
   --sidebar-ring: oklch(0.733 0.15 73.8);
 }
 
-/* Padrão de pontos subtil para fundos de secção (só CSS, sem imagens: leve em redes lentas). */
-@utility bg-dots {
-  background-image: radial-gradient(color-mix(in oklch, var(--foreground) 9%, transparent) 1px, transparent 1px);
-  background-size: 22px 22px;
+/* ───────────── Movimento do site público ─────────────
+ * Tudo em CSS (leve em redes lentas). O componente <Surgir> (motion.tsx) só marca os
+ * elementos abaixo da dobra; sem JavaScript o conteúdo aparece normalmente.
+ * Quem pede "reduzir movimento" no sistema vê tudo estático (regra no fim do ficheiro). */
+
+/* Aparecer ao rolar: [data-surgir] + data-oculto até entrar no ecrã. */
+[data-surgir] {
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    translate 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--atraso, 0) * 90ms);
+}
+[data-surgir][data-oculto] {
+  opacity: 0;
+  translate: 0 2rem;
+}
+[data-surgir="esquerda"][data-oculto] {
+  translate: -2.5rem 0;
+}
+[data-surgir="direita"][data-oculto] {
+  translate: 2.5rem 0;
+}
+[data-surgir="escala"][data-oculto] {
+  translate: 0 0;
+  scale: 0.94;
+}
+
+/* Entrada do topo da página ao carregar. */
+@keyframes entrar {
+  from {
+    opacity: 0;
+    translate: 0 1.25rem;
+  }
+}
+@utility animate-entrar {
+  animation: entrar 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--atraso, 0) * 110ms);
+}
+
+/* Flutuar devagar (cartões sobre a imagem do topo). */
+@keyframes flutuar {
+  50% {
+    translate: 0 -8px;
+  }
+}
+@utility animate-flutuar {
+  animation: flutuar 6s ease-in-out infinite;
+}
+
+/* Faixa em movimento contínuo (software). Duas cópias da lista; pausa ao passar o rato. */
+@keyframes faixa {
+  to {
+    translate: -50% 0;
+  }
+}
+@utility animate-faixa {
+  animation: faixa 40s linear infinite;
+  &:hover {
+    animation-play-state: paused;
+  }
+}
+
+/* Cabeçalho: ganha sombra quando a página já rolou (atributo posto pelo <CabecalhoRolagem>). */
+html[data-rolado] .cabecalho-site {
+  box-shadow:
+    0 1px 0 var(--border),
+    0 8px 24px -16px color-mix(in oklch, var(--foreground) 25%, transparent);
 }
 
 @layer base {
@@ -212,7 +276,13 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+    }
+    [data-surgir][data-oculto] {
+      opacity: 1;
+      translate: none;
+      scale: none;
     }
   }
 }
